@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmträning – DAL201 (munta)</title>
+<style>
+:root{
+  --bg:#f5f6fa; --panel:#ffffff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-soft:#eff6ff; --green:#16a34a; --green-soft:#dcfce7;
+  --red:#dc2626; --red-soft:#fee2e2; --amber:#d97706; --amber-soft:#fef3c7; --purple:#7c3aed;
+  --code:#0f172a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:#0f172a;color:#cbd5e1;padding:18px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+nav h1{font-size:15px;color:#fff;margin:2px 10px 16px;line-height:1.3}
+nav h1 span{display:block;font-size:12px;color:#94a3b8;font-weight:400}
+nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin:16px 10px 6px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer;margin-bottom:2px;font-family:inherit}
+nav button:hover{background:#1e293b;color:#fff}
+nav button.active{background:var(--blue);color:#fff}
+main{padding:26px 34px 80px;max-width:1080px;width:100%}
+h2.title{margin:0 0 4px;font-size:26px}
+.sub{color:var(--muted);margin:0 0 16px}
+.tabs{display:flex;gap:6px;margin:12px 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;padding:10px 16px;font-size:15px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);font-family:inherit;font-weight:600}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:16px}
+.panel h3{margin:0 0 8px;font-size:18px}
+.panel h4{margin:14px 0 6px;font-size:15px}
+.panel p{margin:6px 0 10px}
+.panel ul,.panel ol{margin:6px 0 10px;padding-left:22px}
+.panel li{margin-bottom:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.q{border-radius:12px;padding:14px 16px;border:1px solid}
+.q h4{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.q p,.q ul{margin:4px 0;font-size:14px}
+.q ul{padding-left:18px}
+.q.pre{background:#eff6ff;border-color:#bfdbfe}.q.pre h4{color:#1d4ed8}
+.q.time{background:#f0fdf4;border-color:#bbf7d0}.q.time h4{color:#15803d}
+.q.case{background:#fff7ed;border-color:#fed7aa}.q.case h4{color:#c2410c}
+pre{background:var(--code);color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.45;margin:8px 0 12px}
+code{font-family:Consolas,"Cascadia Code","Courier New",monospace}
+p code,li code,td code,.lbl code,.fb code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:13px;color:#0f172a}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f8fafc}
+.note{border-left:4px solid var(--blue);background:var(--blue-soft);padding:9px 13px;border-radius:6px;margin:10px 0}
+.warn{border-left:4px solid var(--red);background:var(--red-soft);padding:9px 13px;border-radius:6px;margin:10px 0}
+.tip{border-left:4px solid var(--green);background:var(--green-soft);padding:9px 13px;border-radius:6px;margin:10px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;background:#fafafa}
+details summary{cursor:pointer;font-weight:600}
+.mono{font-family:Consolas,"Cascadia Code",monospace}
+.muted{color:var(--muted)}
+
+/* ---------- trainer ---------- */
+.tcontrols{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:0;background:none;padding:8px 14px;cursor:pointer;font-size:14px;font-family:inherit;color:var(--muted);font-weight:600}
+.seg button.on{background:var(--blue);color:#fff}
+.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;padding:8px 14px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:#fff;color:var(--blue)}
+.btn.gray{background:#fff;color:var(--ink);border-color:#cbd5e1}
+.btn.green{background:var(--green);border-color:var(--green)}
+select{padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;font-size:14px}
+.lbl{font-weight:600;margin:14px 0 6px;font-size:14px}
+.lbl .muted{font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;min-height:84px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);align-items:flex-start}
+.row.zone{border:2px dashed #93c5fd;background:#f8fbff}
+.card{width:56px;height:68px;border-radius:11px;background:#fff;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:21px;box-shadow:0 1px 2px rgba(0,0,0,.06);user-select:none;-webkit-user-select:none;position:relative;flex:0 0 auto}
+.card small{position:absolute;bottom:3px;font-size:10px;color:var(--muted);font-weight:500}
+.dcard{cursor:grab;touch-action:none}
+.dcard.dragging{position:fixed;z-index:1000;cursor:grabbing;pointer-events:none;box-shadow:0 12px 26px rgba(0,0,0,.22);transform:scale(1.07);margin:0}
+.ph{width:56px;height:68px;border-radius:11px;border:2px dashed var(--blue);background:var(--blue-soft);flex:0 0 auto}
+.card.final{border-color:var(--green);background:var(--green-soft)}
+.card.sortedpart{border-color:var(--blue);background:var(--blue-soft)}
+.card.focus{box-shadow:0 0 0 4px #fbbf24}
+.card.ok{border-color:var(--green);background:var(--green-soft)}
+.card.bad{border-color:var(--red);background:var(--red-soft)}
+.card.sel{outline:3px solid var(--purple);outline-offset:2px}
+.card.dim{opacity:.28}
+.card.activecard{border-color:#6366f1;box-shadow:0 2px 6px rgba(99,102,241,.18)}
+.card.pivotpick{border-color:var(--amber);background:var(--amber-soft);box-shadow:0 0 0 3px rgba(217,119,6,.25)}
+.stackbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:13px}
+.stackpill{padding:3px 9px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-family:Consolas,"Cascadia Code",monospace}
+.stackpill.cur{background:#eef2ff;border-color:#6366f1;color:#3730a3;font-weight:700}
+.qmeta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.qbadge{background:#eef2ff;color:#3730a3;padding:2px 9px;border-radius:999px;font-weight:600;font-size:12px}
+.qtext{font-size:17px;font-weight:700;margin:8px 0 14px;color:#0f172a;line-height:1.4}
+.qopts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.qopt{text-align:left;width:100%;padding:11px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;cursor:pointer;font-size:14.5px;font-family:inherit;color:var(--ink);transition:border-color .15s,background .15s}
+.qopt:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+.qopt.correct{border-color:var(--green);background:var(--green-soft);font-weight:600}
+.qopt.wrong{border-color:var(--red);background:var(--red-soft)}
+.qopt:disabled{cursor:default}
+.card.click{cursor:pointer}
+.card.click:hover{border-color:var(--blue)}
+.card.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.runsep{width:4px;align-self:stretch;background:#94a3b8;border-radius:3px;margin:0 4px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:6px 0 2px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:2px solid}
+.legend .lg-final::before{background:var(--green-soft);border-color:var(--green)}
+.legend .lg-sorted::before{background:var(--blue-soft);border-color:var(--blue)}
+.legend .lg-focus::before{background:#fff;border-color:#fbbf24}
+.legend .lg-sep::before{background:#94a3b8;border-color:#94a3b8;width:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.fb{padding:11px 14px;border-radius:10px;margin:10px 0;font-size:14px}
+.fb.ok{background:var(--green-soft);border:1px solid #86efac}
+.fb.bad{background:var(--red-soft);border:1px solid #fca5a5}
+.fb.info{background:var(--amber-soft);border:1px solid #fcd34d}
+.progress{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--blue);transition:width .25s}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hstep{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff;font-size:14px}
+.hstep .mono{font-weight:700}
+.hstep.future{background:#fafafa;border-style:dashed}
+.modenote{font-size:13px;color:var(--muted);margin:-4px 0 8px}
+.buckets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.bucket{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.bucket .bl{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.bucket .row{min-height:80px}
+.treewrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+svg .node circle{fill:#fff;stroke:#334155;stroke-width:2}
+svg .node text{font-size:14px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#0f172a;pointer-events:none}
+svg line{stroke:#94a3b8;stroke-width:2}
+svg.clickable .node{cursor:pointer}
+svg.clickable .node:hover circle{stroke:var(--blue);stroke-width:3}
+svg .node.hl circle{fill:var(--green-soft);stroke:var(--green);stroke-width:3}
+svg .node.target circle{fill:var(--amber-soft);stroke:var(--amber);stroke-width:3}
+svg .node.badn circle{fill:var(--red-soft);stroke:var(--red);stroke-width:3}
+.target-box{display:inline-block;background:var(--amber-soft);border:2px solid var(--amber);border-radius:10px;padding:4px 14px;font-weight:700;font-size:20px;margin-left:6px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  nav{position:sticky;top:0;height:auto;display:flex;overflow-x:auto;gap:4px;padding:8px;z-index:20}
+  nav h1,nav .grp{display:none}
+  nav button{white-space:nowrap;width:auto;margin:0}
+  main{padding:16px 14px 60px}
+  .three{grid-template-columns:1fr}
+  .card,.ph{width:48px;height:60px;font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav id="nav">
+  <h1>Algoritmträning<span>DAL201 – inför muntan</span></h1>
+  <button data-k="overview">Översikt &amp; Big-O</button>
+  <div class="grp">Sökning</div>
+  <button data-k="binary">Binärsökning</button>
+  <div class="grp">Kvadratisk sortering</div>
+  <button data-k="bubble">Bubble Sort</button>
+  <button data-k="selection">Selection Sort</button>
+  <button data-k="insertion">Insertion Sort</button>
+  <div class="grp">Söndra och härska</div>
+  <button data-k="merge">Mergesort</button>
+  <button data-k="quick">Quicksort</button>
+  <div class="grp">Datastrukturer</div>
+  <button data-k="hash">Hashtabell</button>
+  <button data-k="bst">BST &amp; traversering</button>
+</nav>
+
+<main>
+  <h2 class="title" id="title"></h2>
+  <p class="sub" id="subtitle"></p>
+  <div class="tabs" id="tabs">
+    <button data-tab="theory" class="on">📖 Teori</button>
+    <button data-tab="train">🃏 Träna med kort</button>
+    <button data-tab="quiz">🎤 Munta-quiz</button>
+  </div>
+
+  <div id="theory">
+
+<!-- ===================== ÖVERSIKT ===================== -->
+<section data-th="overview">
+  <div class="panel">
+    <h3>Så svarar du på de tre muntafrågorna</h3>
+    <p>För <strong>varje</strong> algoritm vill Hanna att du kan svara på:</p>
+    <div class="three">
+      <div class="q pre"><h4>1. Förutsättningar</h4><p>Vad måste gälla för att algoritmen ska fungera? (t.ex. sorterad data, indexering i O(1), jämförbara element, hashbara nycklar)</p></div>
+      <div class="q time"><h4>2. Körtid</h4><p>Hur växer arbetet när n växer? Ange Big-O och <em>förklara varför</em> (antal loopar, antal nivåer, halveringar).</p></div>
+      <div class="q case"><h4>3. Bästa / sämsta fall</h4><p>Finns det indata som gör den snabbare eller långsammare? Vilken indata, och vilken körtid blir det då?</p></div>
+    </div>
+    <div class="tip"><strong>Mall för ett bra svar:</strong> ”Algoritmen fungerar genom att … Den kräver att … Körtiden är … eftersom … Bästa fallet är … när … och sämsta fallet är … när …”</div>
+  </div>
+
+  <div class="panel">
+    <h3>Big-O på 2 minuter</h3>
+    <p>Big-O beskriver <strong>hur arbetet växer när datamängden n växer</strong>, inte exakta sekunder. Man struntar i konstanter och mindre termer: 3n² + 10n + 5 blir <strong>O(n²)</strong>, eftersom n² växer snabbast.</p>
+    <table>
+      <tr><th>Big-O</th><th>Namn</th><th>Vad det betyder</th><th>Exempel i kursen</th></tr>
+      <tr><td><strong>O(1)</strong></td><td>Konstant</td><td>Lika många steg oavsett n</td><td><code>L[i]</code>, stack push/pop, hashtabell (medel)</td></tr>
+      <tr><td><strong>O(log n)</strong></td><td>Logaritmisk</td><td>Halverar problemet varje steg. 1 000 000 element ≈ 20 steg.</td><td>Binärsökning, sökning i balanserat BST</td></tr>
+      <tr><td><strong>O(n)</strong></td><td>Linjär</td><td>Tittar på varje element en gång. Dubbla n ger dubbla tiden.</td><td>Linjär sökning, merge(), Insertion Sort bästa fall</td></tr>
+      <tr><td><strong>O(n log n)</strong></td><td>Linjäritmisk</td><td>log n nivåer × O(n) arbete per nivå</td><td>Mergesort (alltid), Quicksort (medel)</td></tr>
+      <tr><td><strong>O(n²)</strong></td><td>Kvadratisk</td><td>Loop i loop: alla jämförs med alla. Dubbla n ger 4 gånger tiden.</td><td>Bubble, Selection, Insertion, Quicksort sämsta fall</td></tr>
+    </table>
+    <h4>Känn igen Big-O i kod</h4>
+    <ul>
+      <li>Ingen loop, direkt åtkomst → <strong>O(1)</strong></li>
+      <li>Halverar varje varv (<code>mid = (left + right) // 2</code>) → <strong>O(log n)</strong></li>
+      <li>En loop över alla n → <strong>O(n)</strong></li>
+      <li>Loop i loop över n → <strong>O(n²)</strong></li>
+      <li>Delar i två halvor rekursivt + linjärt arbete per nivå → <strong>O(n log n)</strong></li>
+    </ul>
+    <h4>Varför blir två nästlade loopar O(n²)?</h4>
+    <p>I Bubble Sort gör inre loopen n−1, n−2, …, 1 jämförelser. Summan är 1 + 2 + … + (n−1) = n(n−1)/2 ≈ n²/2, och konstanten ½ stryks, så det blir <strong>O(n²)</strong>.</p>
+    <h4>Varför är log n så litet?</h4>
+    <p>log₂ n svarar på frågan: <em>hur många gånger kan jag halvera n innan det blir 1?</em> 2ᵏ = n ger k = log₂ n. Till exempel ger 1024 element 10 halveringar.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Jämförelsetabell – alla algoritmer</h3>
+    <table>
+      <tr><th>Algoritm</th><th>Förutsättning</th><th>Bästa</th><th>Medel</th><th>Sämsta</th><th>Extra minne</th></tr>
+      <tr><td>Binärsökning</td><td>Sorterad + O(1)-indexering</td><td>O(1)</td><td>O(log n)</td><td>O(log n)</td><td>O(1)</td></tr>
+      <tr><td>Bubble Sort</td><td>Jämförbara element</td><td>O(n)*</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td></tr>
+      <tr><td>Selection Sort</td><td>Jämförbara element</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td></tr>
+      <tr><td>Insertion Sort</td><td>Jämförbara element</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td></tr>
+      <tr><td>Mergesort</td><td>Jämförbara element</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td></tr>
+      <tr><td>Quicksort</td><td>Jämförbara element</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n) stack</td></tr>
+      <tr><td>Hashtabell (put/get)</td><td>Hashbara, oföränderliga nycklar</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr>
+      <tr><td>BST (sök/sätt in/ta bort)</td><td>Jämförbara nycklar, BST-egenskapen</td><td>O(1)</td><td>O(log n)</td><td>O(n)</td><td>–</td></tr>
+    </table>
+    <p class="muted">* Bubble Sort når bara O(n) med stoppflaggan <code>swapped</code>.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Vad är en invariant?</h3>
+    <p>En <strong>invariant</strong> är ett påstående som är <strong>sant efter varje varv</strong> i algoritmen. Den beskriver vad algoritmen garanterat har uppnått hittills.</p>
+    <ul>
+      <li><strong>Bubble Sort:</strong> efter varv i står de <em>sista i elementen på sina slutgiltiga platser</em>.</li>
+      <li><strong>Selection Sort:</strong> efter varv i står de <em>första i elementen på sina slutgiltiga platser</em>.</li>
+      <li><strong>Insertion Sort:</strong> efter varv i är de <em>första i elementen sorterade inbördes</em>, men inte nödvändigtvis på sina slutgiltiga platser.</li>
+    </ul>
+    <p>I träningsläget visas invarianten med färger: <span style="color:var(--green);font-weight:700">grönt</span> betyder slutgiltig plats och <span style="color:var(--blue);font-weight:700">blått</span> betyder sorterad del.</p>
+  </div>
+</section>
+
+<!-- ===================== BINÄRSÖKNING ===================== -->
+<section data-th="binary">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Listan måste vara <strong>sorterad</strong>.</li><li>Det måste gå att hämta element via index i <strong>O(1)</strong>, alltså array eller Python-lista.</li><li>Elementen måste vara jämförbara (&lt;, &gt;, ==).</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(log n)</strong>: varje steg halverar sökområdet, så det blir högst log₂ n steg.</p><p>Med slicing kostar kopieringen n/2 + n/4 + … ≈ n, alltså O(n). Därför använder den optimerade versionen index istället.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><ul><li><strong>Bästa:</strong> O(1), om elementet ligger precis i mitten (version med ==-test).</li><li><strong>Sämsta:</strong> O(log n), när elementet <strong>inte finns</strong> i listan och man måste halvera ända ner till tom del.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>Hur den fungerar</h3>
+    <p>Binärsökning är <strong>söndra och härska</strong> för sökning. Istället för att gå igenom alla element (linjär sökning, O(n)) utnyttjar den att listan är sorterad:</p>
+    <ol>
+      <li>Titta på <strong>medianen</strong>, alltså mittelementet: <code>median = len(L) // 2</code>.</li>
+      <li>Är det elementet vi söker? Då är vi klara.</li>
+      <li>Är det sökta <strong>mindre</strong>? Då kan det bara finnas i <strong>vänstra halvan</strong>, så sök rekursivt där.</li>
+      <li>Är det sökta <strong>större</strong>? Sök rekursivt i <strong>högra halvan</strong>.</li>
+      <li>Blir delen tom finns elementet inte, och funktionen returnerar <code>False</code>.</li>
+    </ol>
+    <p>Varje jämförelse kastar bort <strong>halva</strong> den kvarvarande listan. Det är därför den är så snabb.</p>
+    <h4>Exempel från F24: sök 50 i <code>18 32 47 54 66 75 83 88</code></h4>
+    <ol>
+      <li>Median (index 8 // 2 = 4) är <strong>66</strong>. 50 &lt; 66, så sök i <code>18 32 47 54</code>.</li>
+      <li>Median (index 2) är <strong>47</strong>. 50 &gt; 47, så sök i <code>54</code>.</li>
+      <li>Median är <strong>54</strong>. 50 &lt; 54, så sök i den tomma delen. <strong>Hittades inte.</strong></li>
+    </ol>
+    <h4>Hannas kod – första versionen (med slicing)</h4>
+<pre><code>def binary_search(L, item):
+    if len(L) == 0:
+        return False
+    median = len(L) // 2
+    if item == L[median]:
+        return True
+    elif item &lt; L[median]:
+        return binary_search(L[:median], item)
+    else:
+        return binary_search(L[median + 1:], item)</code></pre>
+    <p><strong>Problem:</strong> slicing (<code>L[:median]</code>) <em>kopierar</em> listan. Det kostar n/2 + n/4 + n/8 + … ≈ n, så hela sökningen blir O(n).</p>
+    <h4>Optimerad version (index istället för slicing) → O(log n)</h4>
+<pre><code>def binary_search(L, item, left=0, right=None):
+    if right is None:
+        right = len(L)
+    if right - left == 0:
+        return False
+    if right - left == 1:
+        return L[left] == item
+    median = (right + left) // 2
+    if item &lt; L[median]:
+        return binary_search(L, item, left, median)
+    return binary_search(L, item, median, right)</code></pre>
+    <p>Varje anrop gör högst <strong>ett</strong> rekursivt anrop, så anropen bildar en kedja. Kedjans längd är djupet k där 2ᵏ = n, alltså <strong>k = log₂ n</strong>.</p>
+    <h4>Svansrekursion → iterativ version</h4>
+    <p>Det rekursiva anropet är det sista som görs (<strong>svansrekursion</strong>). Därför kan det ersättas med en while-loop med samma körtid O(log n). Python optimerar inte svansrekursion automatiskt.</p>
+  </div>
+  <div class="panel">
+    <h3>Typiska följdfrågor</h3>
+    <details><summary>Kan man köra binärsökning på en länkad lista?</summary><p><strong>Nej, inte effektivt.</strong> För att komma till mitten måste man stega nod för nod, vilket tar O(n). Då försvinner hela vinsten med halveringen.</p></details>
+    <details><summary>Varför måste listan vara sorterad?</summary><p>Beslutet ”sök till vänster eller höger” bygger på att allt till vänster om medianen är mindre och allt till höger är större. Utan sortering kan elementet ligga i den halva vi kastar bort.</p></details>
+    <details><summary>Hur många steg krävs för 1 000 000 element?</summary><p>Ungefär log₂(1 000 000) ≈ 20 jämförelser. Linjär sökning skulle i sämsta fall behöva 1 000 000.</p></details>
+  </div>
+</section>
+
+<!-- ===================== BUBBLE ===================== -->
+<section data-th="bubble">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Elementen måste vara <strong>jämförbara</strong> (&lt; och &gt;).</li><li>Listan sorteras <strong>på plats</strong> (in-place) genom byten mellan grannar via index.</li><li>Inget extra minne: O(1).</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(n²)</strong>: två nästlade loopar. Det blir (n−1) + (n−2) + … + 1 = n(n−1)/2 jämförelser.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><ul><li><strong>Bästa:</strong> O(n) för en redan sorterad lista, men <em>bara</em> med stoppflaggan <code>swapped</code>. Ett pass utan byten räcker.</li><li><strong>Sämsta:</strong> O(n²) för en omvänt sorterad lista eller en ”sköldpadda” långt bak.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>Hur den fungerar</h3>
+    <p>Grundinsikt (F25): <em>om två element står i fel ordning finns det minst ett intilliggande par mellan dem som står i fel ordning.</em> Det räcker alltså att jämföra och byta <strong>grannar</strong>.</p>
+    <ol>
+      <li>Gå igenom listan från vänster och jämför <code>L[j]</code> med <code>L[j+1]</code>.</li>
+      <li>Om <code>L[j] &gt; L[j+1]</code>: byt plats.</li>
+      <li>Det största talet ”bubblar” då hela vägen till slutet under passet.</li>
+      <li>Upprepa passen. Varje pass behöver gå ett steg kortare än det förra.</li>
+    </ol>
+    <h4>Invariant</h4>
+    <div class="note">Efter pass i står de <strong>sista i elementen på sina korrekta, slutgiltiga platser</strong>. Därför går inre loopen bara till <code>n - i - 1</code>.</div>
+    <h4>Hannas kod (med optimering)</h4>
+<pre><code>def bubble_sort(L):
+    n = len(L)
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - i - 1):
+            if L[j] &gt; L[j + 1]:
+                L[j], L[j + 1] = L[j + 1], L[j]
+                swapped = True
+        if not swapped:      # inga byten → redan sorterad
+            break</code></pre>
+    <h4>Kaniner och sköldpaddor (F25), en klassisk fråga</h4>
+    <ul>
+      <li><strong>Kanin:</strong> ett <em>stort</em> tal i <em>början</em>, till exempel <code>[6, 2, 3, 4, 5]</code>. Det flyttas hela vägen till slutet på <strong>ett pass</strong>, eftersom det byts i varje jämförelse. Det blir 4 jämförelser, alltså nästan linjärt.</li>
+      <li><strong>Sköldpadda:</strong> ett <em>litet</em> tal i <em>slutet</em>, till exempel <code>[2, 3, 4, 5, 1]</code>. Det kan bara flytta sig <strong>ett steg åt vänster per pass</strong>. Det tvingar fram alla pass: 10 jämförelser, alltså O(n²).</li>
+    </ul>
+    <h4>Exempel: <code>[5, 1, 4, 2, 8]</code></h4>
+    <ul>
+      <li>Pass 1: (5,1) byts, (5,4) byts, (5,2) byts, (5,8) byts inte. Resultat <code>[1, 4, 2, 5, 8]</code>, och 8 står slutgiltigt.</li>
+      <li>Pass 2: (1,4) byts inte, (4,2) byts, (4,5) byts inte. Resultat <code>[1, 2, 4, 5, 8]</code>.</li>
+      <li>Pass 3: inga byten, så <code>swapped = False</code> och algoritmen avbryter.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== SELECTION ===================== -->
+<section data-th="selection">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Elementen måste vara <strong>jämförbara</strong>.</li><li>Sorterar på plats med index, utan extra minne: O(1).</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(n²)</strong> alltid. Den gör n(n−1)/2 jämförelser oavsett indata, men bara högst <strong>n−1 byten</strong>.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><p><strong>Inga bästa fall.</strong> Den är alltid O(n²), även om listan redan är sorterad.</p><p>För att veta vilket tal som är minst måste den titta på <em>alla</em> kvarvarande element varje varv.</p></div>
+  </div>
+  <div class="panel">
+    <h3>Hur den fungerar (vänster till höger)</h3>
+    <p>Istället för att bubbla fram ett tal åt gången väljer Selection Sort direkt ut det <strong>minsta</strong> elementet från den osorterade delen och sätter det på plats längst till vänster:</p>
+    <ol>
+      <li>I varv i: leta upp det <strong>minsta</strong> elementet bland de kvarvarande till höger (index <code>i</code> till <code>n − 1</code>).</li>
+      <li>Byt plats på det och elementet på position <code>i</code>, alltså första platsen i den osorterade delen.</li>
+      <li>Nu står det talet på sin slutgiltiga plats längst till vänster.</li>
+    </ol>
+    <div class="note"><strong>Invariant:</strong> efter i varv står de <strong>första i elementen på sina slutgiltiga platser</strong>.</div>
+    <h4>Kod (vänster till höger)</h4>
+<pre><code>def selection_sort(L):
+    n = len(L)
+    for i in range(n - 1):
+        min_j = i
+        for j in range(i, n):
+            if L[j] &lt; L[min_j]:
+                min_j = j
+        L[i], L[min_j] = L[min_j], L[i]</code></pre>
+    <h4>Exempel: <code>[4, 9, 2, 7, 5]</code></h4>
+    <ul>
+      <li>Varv 0: minst bland index 0–4 är 2 (index 2). Byt med index 0 → <code>[2, 9, 4, 7, 5]</code></li>
+      <li>Varv 1: minst bland index 1–4 är 4 (index 2). Byt med index 1 → <code>[2, 4, 9, 7, 5]</code></li>
+      <li>Varv 2: minst bland index 2–4 är 5 (index 4). Byt med index 2 → <code>[2, 4, 5, 7, 9]</code></li>
+      <li>Varv 3: minst bland index 3–4 är 7 (index 3), som redan står rätt → <code>[2, 4, 5, 7, 9]</code></li>
+    </ul>
+    <h4>Skillnad mot Bubble Sort</h4>
+    <ul>
+      <li>Bubble Sort gör många små grannbyten. Selection Sort gör <strong>ett enda byte per varv</strong>.</li>
+      <li>Bubble Sort kan avbryta tidigt (bästa fall O(n)). Selection Sort kan <strong>aldrig</strong> det.</li>
+      <li>Selection Sort är inte stabil: det långa bytet kan hoppa över ett lika stort element.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== INSERTION ===================== -->
+<section data-th="insertion">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Elementen måste vara <strong>jämförbara</strong>.</li><li>Sorterar på plats, utan extra minne: O(1).</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(n²)</strong> i sämsta fall och medelfall, eftersom det är två nästlade loopar.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><ul><li><strong>Bästa O(n):</strong> en redan sorterad lista, en nästan sorterad lista med några kaniner, eller en lista med bara ett element på fel plats (F26).</li><li><strong>Sämsta O(n²):</strong> en omvänt sorterad lista, där varje element måste flyttas hela vägen.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>Hur den fungerar (vänster till höger, kortleksmetaforen)</h3>
+    <p>Listan har en <strong>sorterad del</strong> längst till vänster (de första i elementen) och en <strong>osorterad del</strong> till höger.</p>
+    <ol>
+      <li>Ta elementet <strong>precis efter den sorterade delen</strong>, alltså <code>L[i]</code> (med start från <code>i = 1</code>).</li>
+      <li>”Bubbla” det åt vänster in i den sorterade delen. Byt med grannen till vänster så länge <code>L[j - 1] &gt; L[j]</code>.</li>
+      <li>Stanna så fort grannen till vänster är mindre (eller du når index 0). Då har elementet hittat sin plats.</li>
+    </ol>
+    <div class="note"><strong>Invariant:</strong> efter i varv är de <strong>första i + 1 elementen sorterade inbördes</strong>, men de står <em>inte nödvändigtvis</em> på sina slutgiltiga platser. Ett ännu mindre tal kan finnas kvar längre till höger.</div>
+    <h4>Kod (vänster till höger, optimerad med while)</h4>
+<pre><code>def insertion_sort(L):
+    n = len(L)
+    for i in range(1, n):
+        j = i
+        while j &gt; 0 and L[j - 1] &gt; L[j]:
+            L[j - 1], L[j] = L[j], L[j - 1]
+            j -= 1</code></pre>
+    <h4>Kortleksmetaforen (F26)</h4>
+    <p>Det här är precis hur du sorterar spelkorten i handen från vänster till höger: de första korten är sorterade, och du sticker in nästa kort på rätt plats bland dem.</p>
+    <h4>Varför bästa fall O(n)?</h4>
+    <p>Om listan redan är sorterad avbryts while-loopen direkt efter <strong>en</strong> jämförelse varje varv. Det blir n−1 varv × 1 jämförelse = O(n).</p>
+  </div>
+  <div class="panel">
+    <h3>Känn igen algoritmen mitt i körningen (F26)</h3>
+    <p>Hanna kan visa en lista efter till exempel 4 varv och fråga vilken algoritm som körts:</p>
+    <table>
+      <tr><th>Algoritm</th><th>Kännetecken efter i varv</th></tr>
+      <tr><td>Bubble Sort</td><td>De sista i står <strong>slutgiltigt</strong>. Resten har flyttats stegvis genom grannbyten.</td></tr>
+      <tr><td>Selection Sort</td><td>De första i står <strong>slutgiltigt</strong>. Resten är <strong>nästan orörd</strong>, bara enstaka tal har bytts bort.</td></tr>
+      <tr><td>Insertion Sort</td><td>De första i är <strong>sorterade inbördes</strong> men inte slutgiltiga. Ett mindre tal kan ligga kvar till höger.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== MERGESORT ===================== -->
+<section data-th="merge">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Elementen måste vara <strong>jämförbara</strong>.</li><li>Kräver <strong>extra minne O(n)</strong> för kopiorna L1 och L2 vid merge. Den är inte in-place.</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(n log n)</strong>: log₂ n nivåer av halvering, och merge på varje nivå kostar totalt O(n).</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><p><strong>Inga bästa eller sämsta fall.</strong> Den är <strong>alltid O(n log n)</strong> (F27: ”Always the same running time!”).</p><p>Den delar alltid på mitten oavsett innehåll.</p></div>
+  </div>
+  <div class="panel">
+    <h3>Hur den fungerar: söndra och härska</h3>
+    <ol>
+      <li><strong>Divide (dela):</strong> dela listan på mitten: <code>mid = n // 2</code>, <code>L1 = L[:mid]</code>, <code>L2 = L[mid:]</code>.</li>
+      <li><strong>Conquer (härska):</strong> sortera båda halvorna rekursivt. <strong>Basfall:</strong> en lista med 1 element är redan sorterad, så gör ingenting.</li>
+      <li><strong>Combine (slå ihop):</strong> <code>merge</code> de två sorterade halvorna till en sorterad lista i <strong>linjär tid</strong>.</li>
+    </ol>
+    <h4>Hannas kod (F27)</h4>
+<pre><code>def mergesort(L):
+    n = len(L)
+    if n == 1:
+        return
+    else:
+        mid = n // 2
+        L1 = L[:mid]
+        L2 = L[mid:]
+        mergesort(L1)
+        mergesort(L2)
+        merge(L1, L2, L)
+
+def merge(L1, L2, L):
+    i, j = 0, 0
+    while i &lt; len(L1) and j &lt; len(L2):
+        if L1[i] &lt; L2[j]:
+            L[i + j] = L1[i]
+            i += 1
+        else:
+            L[i + j] = L2[j]
+            j += 1
+    L[i + j:] = L1[i:] + L2[j:]    # resten från den lista som inte är tom</code></pre>
+    <h4>Hur merge fungerar</h4>
+    <p>Båda listorna är redan sorterade. Jämför de <strong>första kvarvarande</strong> elementen i varje lista och ta det minsta. Upprepa. När en lista är tom, kopiera resten av den andra. Varje element hanteras en gång, så det blir <strong>O(n)</strong>.</p>
+    <h4>Varför alltid O(n log n)? (F27)</h4>
+    <table>
+      <tr><th>Nivå</th><th>Antal delproblem</th><th>Storlek</th><th>Kostnad för merge</th></tr>
+      <tr><td>0</td><td>1</td><td>n</td><td>c·n</td></tr>
+      <tr><td>1</td><td>2</td><td>n/2</td><td>c·n</td></tr>
+      <tr><td>2</td><td>4</td><td>n/4</td><td>c·n</td></tr>
+      <tr><td>k</td><td>2ᵏ</td><td>n/2ᵏ</td><td>c·n</td></tr>
+    </table>
+    <p>Man stoppar när n/2ᵏ = 1, alltså <strong>k = log₂ n nivåer</strong>. Totalt blir det log₂ n · c·n = <strong>O(n log n)</strong>.</p>
+    <div class="warn"><strong>Nackdel:</strong> mergesort kopierar listan (L1 och L2), så den behöver <strong>O(n) extra minne</strong>. Det var motivet till Quicksort, som sorterar på plats.</div>
+  </div>
+</section>
+
+<!-- ===================== QUICKSORT ===================== -->
+<section data-th="quick">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Elementen måste vara <strong>jämförbara</strong>.</li><li>In-place-versionen behöver <strong>indexering</strong> i O(1) för att flytta pekare och byta element.</li><li>Ett <strong>bra pivotval</strong> krävs för att få O(n log n).</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(n log n)</strong> i bästa fall och medelfall.</p><p>Varje partitionering kostar O(n). Delar pivoten jämnt blir det log n nivåer.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><ul><li><strong>Bästa/medel O(n log n):</strong> pivoten delar listan i ungefär lika stora delar.</li><li><strong>Sämsta O(n²):</strong> pivoten är alltid minsta eller största elementet, till exempel en <strong>redan sorterad lista med sista elementet som pivot</strong>.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>Idén (F28)</h3>
+    <p>Mergesort är <strong>lätt att dela</strong> (klyv på mitten) men <strong>svår att slå ihop</strong> (merge kräver kopiering). Quicksort gör tvärtom: den är <strong>svår att dela</strong> (partitionering) men <strong>gratis att slå ihop</strong>, eftersom allt redan står rätt.</p>
+    <ol>
+      <li>Välj ett <strong>pivotelement</strong>. Hanna använder det <strong>sista elementet</strong>.</li>
+      <li><strong>Partitionera:</strong> flytta allt som är mindre än pivoten till vänster och allt som är större till höger.</li>
+      <li>Pivoten står nu på sin <strong>slutgiltiga plats</strong>.</li>
+      <li>Kör quicksort <strong>rekursivt</strong> på vänster och höger del. Inget behöver slås ihop efteråt.</li>
+    </ol>
+    <h4>In-place-ramverket (F28)</h4>
+<pre><code>def quicksort(L, left=0, right=None):
+    if right is None:
+        right = len(L)
+    if right - left &gt; 1:                 # basfall: 0 eller 1 element → gör inget
+        middle = partition(L, left, right)
+        quicksort(L, left, middle)
+        quicksort(L, middle + 1, right)</code></pre>
+    <h4>Partitionering med två pekare (Hannas kod)</h4>
+<pre><code>def partition(L, left, right):
+    i, j, pivot = left, right - 2, right - 1
+    while i &lt; j:
+        while L[i] &lt; L[pivot]:           # i går framåt tills L[i] ≥ pivot
+            i += 1
+        while i &lt; j and L[j] &gt;= L[pivot]: # j går bakåt tills L[j] &lt; pivot
+            j -= 1
+        if i &lt; j:
+            L[i], L[j] = L[j], L[i]      # byt felplacerade
+    if L[pivot] &lt;= L[i]:
+        L[pivot], L[i] = L[i], L[pivot]  # sätt pivoten där pekarna möttes
+    return i</code></pre>
+    <h4>Exempel från F28: <code>2 3 8 9 1 7 0 5 6 4</code>, pivot = 4</h4>
+    <ol>
+      <li>i stannar på <strong>8</strong> (index 2, eftersom 8 ≥ 4). j går bakåt förbi 6 och 5 och stannar på <strong>0</strong> (index 6, eftersom 0 &lt; 4). Byt → <code>2 3 0 9 1 7 8 5 6 4</code></li>
+      <li>i stannar på <strong>9</strong> (index 3). j går bakåt förbi 8 och 7 och stannar på <strong>1</strong> (index 4). Byt → <code>2 3 0 1 9 7 8 5 6 4</code></li>
+      <li>i stannar på <strong>9</strong> (index 4). j kan inte gå förbi i. Pekarna har mötts.</li>
+      <li>Byt pivoten 4 med 9 → <code>2 3 0 1 <strong>4</strong> 7 8 5 6 9</code>. Allt till vänster är mindre än 4 och allt till höger är större.</li>
+    </ol>
+    <h4>Varför O(n²) i sämsta fall?</h4>
+    <p>Om pivoten alltid är minsta eller största elementet blir ena delen <strong>tom</strong> och den andra får <strong>n − 1</strong> element. Det blir n rekursionsnivåer med O(n) arbete per nivå, alltså O(n²). Med sista elementet som pivot händer det på en <strong>redan sorterad</strong> (eller omvänt sorterad) lista.</p>
+    <h4>Strategier för pivotval (F28)</h4>
+    <table>
+      <tr><th>Pivot</th><th>När blir det sämsta fall?</th></tr>
+      <tr><td>Sista / första elementet</td><td>Sorterad lista</td></tr>
+      <tr><td>Mittersta elementet</td><td>Vissa speciella strukturer</td></tr>
+      <tr><td>Slumpmässigt element</td><td>Rekursiv otur (mycket osannolikt)</td></tr>
+      <tr><td>Median av flera slumpade</td><td>”Episk otur”</td></tr>
+    </table>
+<pre><code># Slumpmässig pivot: flytta den till sista platsen, kör sedan som vanligt
+pivot = random.randrange(left, right)
+L[pivot], L[right - 1] = L[right - 1], L[pivot]</code></pre>
+    <h4>Minne</h4>
+    <p>In-place: inga kopior. Det enda extra minnet är rekursionsstacken: O(log n) i medel och O(n) i sämsta fall.</p>
+  </div>
+</section>
+
+<!-- ===================== HASHTABELL ===================== -->
+<section data-th="hash">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Nycklarna måste vara <strong>hashbara</strong> och <strong>oföränderliga</strong> (int, str, tuple, men inte list).</li><li>Lika nycklar måste ge samma hash.</li><li>En <strong>bra hashfunktion</strong> som sprider nycklarna jämnt, och tillräckligt många hinkar.</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p><strong>O(1)</strong> i medel för put och get: O(n/b) där b är antalet hinkar, och b hålls proportionellt mot n.</p><p>Rehashing kostar O(n) men är <strong>amorterat O(1)</strong>.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><ul><li><strong>Bästa/medel:</strong> O(1) när nycklarna sprids jämnt över hinkarna.</li><li><strong>Sämsta:</strong> O(n) när <strong>alla nycklar hamnar i samma hink</strong> (kollisioner), så att man måste söka linjärt i den.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>Varför hashtabell? (F32)</h3>
+    <p>En listbaserad mapping (<code>ListMapping</code>) måste söka linjärt efter nyckeln: <strong>O(n)</strong>. Målet är <strong>konstant tid O(1)</strong>. Idén är att räkna ut <em>var</em> nyckeln ska ligga istället för att leta efter den.</p>
+    <h3>Hur den fungerar</h3>
+    <ol>
+      <li>En <strong>hashfunktion</strong> gör om nyckeln till ett heltal. För heltal i Python gäller <code>hash(k) == k</code>.</li>
+      <li>Indexet räknas ut med modulo: <code>index = hash(key) % len(self._buckets)</code></li>
+      <li>Varje plats är en <strong>hink (bucket)</strong>, ofta en liten ListMapping, eftersom flera nycklar kan få samma index.</li>
+      <li><code>put(key, value)</code>: räkna ut hinken och lägg in eller uppdatera där. <code>get(key)</code>: räkna ut hinken och sök bara i den.</li>
+    </ol>
+<pre><code>class HashMapping:
+    def __init__(self, size=2):
+        self._size = size
+        self._buckets = [ListMapping() for _ in range(size)]
+        self._length = 0
+
+    def _bucket(self, key):
+        return self._buckets[hash(key) % self._size]
+
+    def get(self, key):
+        return self._bucket(key)[key]
+
+    def put(self, key, value):
+        bucket = self._bucket(key)
+        if key not in bucket:
+            self._length += 1
+        bucket[key] = value
+        if self._length &gt; self._size:   # för fullt → dubbla
+            self._double()
+
+    def _double(self):
+        old = self._buckets
+        self._size *= 2
+        self._buckets = [ListMapping() for _ in range(self._size)]
+        self._length = 0
+        for bucket in old:
+            for key, value in bucket.items():
+                self.put(key, value)</code></pre>
+    <h4>Kollisioner</h4>
+    <p>Två olika nycklar kan få samma index, till exempel 12 % 5 = 2 och 7 % 5 = 2. Båda hamnar då i <strong>samma hink</strong>, och get måste söka linjärt i den hinken. Är hinkarna små går det fort.</p>
+    <h4>Rehashing (dubblering)</h4>
+    <p>När antalet element växer blir hinkarna fulla och långsamma. Lösningen är att skapa en tabell med <strong>dubbelt så många hinkar</strong> och sätta in alla element igen. Nya index räknas ut eftersom <code>% size</code> har ändrats.</p>
+    <div class="note"><strong>Amorterad tid:</strong> en enskild rehash kostar O(n), men den sker så sällan (först vid 2, 4, 8, 16 … element) att kostnaden utslagen på alla insättningar blir <strong>O(1) i genomsnitt</strong>.</div>
+    <h4>Varför måste nycklar vara oföränderliga?</h4>
+    <p>Om en nyckel ändras efter insättning ändras dess hash. Då letar <code>get</code> i fel hink, och elementet hittas aldrig igen.</p>
+  </div>
+</section>
+
+<!-- ===================== BST ===================== -->
+<section data-th="bst">
+  <div class="three">
+    <div class="q pre"><h4>Förutsättningar</h4><ul><li>Nycklarna måste vara <strong>jämförbara</strong>.</li><li><strong>BST-egenskapen</strong> måste gälla: för varje nod är allt i vänster delträd mindre och allt i höger delträd större.</li></ul></div>
+    <div class="q time"><h4>Körtid</h4><p>Sök, sätt in och ta bort kostar <strong>O(h)</strong>, där h är trädets höjd.</p><p>Ett balanserat träd har h ≈ log₂ n, alltså <strong>O(log n)</strong>. Traversering besöker alla noder: alltid <strong>O(n)</strong>.</p></div>
+    <div class="q case"><h4>Bästa / sämsta fall</h4><ul><li><strong>Bästa:</strong> O(1), sökt nyckel är roten.</li><li><strong>Medel:</strong> O(log n) i ett balanserat träd.</li><li><strong>Sämsta:</strong> O(n) i ett <strong>degenererat (skevt) träd</strong> som ser ut som en länkad lista. Det händer om man sätter in nycklar i <strong>sorterad ordning</strong>.</li></ul></div>
+  </div>
+  <div class="panel">
+    <h3>De tre traverseringarna (F35)</h3>
+    <table>
+      <tr><th>Ordning</th><th>Regel</th><th>Exempel från föreläsningen</th></tr>
+      <tr><td><strong>Preorder</strong></td><td>Noden först, sedan barnen (vänster, höger)</td><td>Brittiska tronföljden i släktträdet</td></tr>
+      <tr><td><strong>Inorder</strong></td><td>Vänster delträd, noden, höger delträd (bara binära träd)</td><td>I ett BST ger det <strong>sorterad ordning</strong>!</td></tr>
+      <tr><td><strong>Postorder</strong></td><td>Barnen först, sedan noden</td><td>Uppgifter där barnen är förutsättningar för föräldern</td></tr>
+    </table>
+<pre><code>def preorder(node):
+    if node is None: return
+    print(node.data)          # 1. noden
+    preorder(node.left)       # 2. vänster
+    preorder(node.right)      # 3. höger
+
+def inorder(node):
+    if node is None: return
+    inorder(node.left)        # 1. vänster
+    print(node.data)          # 2. noden
+    inorder(node.right)       # 3. höger
+
+def postorder(node):
+    if node is None: return
+    postorder(node.left)      # 1. vänster
+    postorder(node.right)     # 2. höger
+    print(node.data)          # 3. noden</code></pre>
+    <div class="tip"><strong>Minnesregel:</strong> namnet säger var <em>noden</em> skrivs ut: <strong>pre</strong> = före barnen, <strong>in</strong> = mellan barnen, <strong>post</strong> = efter barnen.</div>
+  </div>
+  <div class="panel">
+    <h3>Binärt sökträd (F36–F37)</h3>
+    <h4>Sökning och insättning</h4>
+    <p>Börja i roten. Är nyckeln mindre, gå till vänster. Är den större, gå till höger. Vid insättning skapas en ny nod på den tomma plats där sökningen tar slut. Sökningen är alltså <strong>binärsökning i trädform</strong>.</p>
+<pre><code>def add(node, item):
+    if node is None:
+        return BSTNode(item)
+    if item &lt; node.data:
+        node.left = add(node.left, item)
+    elif item &gt; node.data:
+        node.right = add(node.right, item)
+    return node</code></pre>
+    <h4>Borttagning: tre fall (F37)</h4>
+    <ol>
+      <li><strong>Löv (0 barn):</strong> ta bara bort noden.</li>
+      <li><strong>Ett barn:</strong> ta bort noden och flytta upp barnet med hela dess delträd en nivå.</li>
+      <li><strong>Två barn:</strong> <strong>byt plats med den största noden i vänster delträd</strong> (gå vänster en gång, sedan höger så långt det går). Ta sedan bort noden från sin nya position. Den har högst ett vänsterbarn, så det blir fall 1 eller 2.</li>
+    </ol>
+<pre><code>def max_node(self):
+    if self.right:
+        return self.right.max_node()
+    return self
+
+def remove(self, data):
+    if data == self.data:
+        if not self.left:  return self.right
+        if not self.right: return self.left
+        self._swapwith(self.left.max_node())
+        self.left = self.left.remove(data)
+    elif data &lt; self.data and self.left:
+        self.left = self.left.remove(data)
+    elif data &gt; self.data and self.right:
+        self.right = self.right.remove(data)
+    return self</code></pre>
+    <div class="warn"><strong>Balans:</strong> ett BST är bara snabbt om det är någorlunda <strong>balanserat</strong>. Sätter man in 1, 2, 3, 4, 5 i ordning blir trädet en lång kedja åt höger med höjd n, och allt blir O(n).</div>
+  </div>
+</section>
+
+  </div><!-- /theory -->
+
+  <div id="train" style="display:none">
+    <div class="panel" id="trainer"></div>
+  </div>
+  <div id="quiz" style="display:none">
+    <div class="panel" id="quizbox"></div>
+  </div>
+</main>
+</div>
+
+<script>
+// ==LOGIC START==
+function swap(L, a, b) { const t = L[a]; L[a] = L[b]; L[b] = t; }
+function fmt(L) { return '[' + L.join(', ') + ']'; }
+function range(a, b) { const r = []; for (let x = a; x < b; x++) r.push(x); return r; }
+
+/* ---------- Bubble Sort (Hanna, med swapped) ---------- */
+function bubbleSteps(a0, mode) {
+  const L = a0.slice(), n = L.length, steps = [];
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+    for (let j = 0; j < n - i - 1; j++) {
+      const x = L[j], y = L[j + 1];
+      if (x > y) { swap(L, j, j + 1); swapped = true; }
+      if (mode === 'fine') {
+        const lastInPass = (j === n - i - 2);
+        let explain = x > y ? `${x} > ${y} → byt plats.` : `${x} ≤ ${y} → inget byte.`;
+        let zoneFrom = lastInPass ? n - i - 1 : n - i;
+        if (lastInPass) {
+          explain += swapped
+            ? ` Pass ${i + 1} klart: ${L[n - i - 1]} har bubblat upp och står nu slutgiltigt på index ${n - i - 1}.`
+            : ` Pass ${i + 1} klart utan ett enda byte → swapped = False → listan är sorterad, avbryt.`;
+          if (!swapped) zoneFrom = 0;
+        }
+        steps.push({
+          state: L.slice(),
+          hint: `Pass ${i + 1}: jämför index ${j} och ${j + 1} (talen ${x} och ${y}).`,
+          explain, zone: { type: 'final', from: zoneFrom }, focus: [j, j + 1]
+        });
+      }
+    }
+    if (mode === 'pass') {
+      steps.push({
+        state: L.slice(),
+        hint: `Pass ${i + 1}: gå igenom index 0–${n - i - 1} och byt varje grannpar som står i fel ordning.`,
+        explain: swapped
+          ? `Det största talet bland de första ${n - i} (${L[n - i - 1]}) har bubblat upp till index ${n - i - 1}. Invariant: de sista ${i + 1} elementen står nu på sina slutgiltiga platser.`
+          : `Inga byten under passet → swapped = False → listan är redan sorterad och algoritmen avbryter tidigt.`,
+        zone: { type: 'final', from: swapped ? n - i - 1 : 0 }, focus: range(0, n - i)
+      });
+    }
+    if (!swapped) break;
+  }
+  if (steps.length) steps[steps.length - 1].zone = { type: 'final', from: 0 };
+  return steps;
+}
+
+/* ---------- Selection Sort (vänster → höger: minsta → först) ---------- */
+function selectionSteps(a0, mode) {
+  const L = a0.slice(), n = L.length, steps = [];
+  for (let i = 0; i < n - 1; i++) {
+    let mj = i;
+    for (let j = i; j < n; j++) if (L[j] < L[mj]) mj = j;
+    const mn = L[mj], other = L[i];
+    swap(L, i, mj);
+    let explain;
+    if (mj === i) explain = `Minsta talet bland index ${i}–${n - 1} är ${mn}, som redan står på index ${i} → byter med sig själv (ingen förändring).`;
+    else explain = `Minsta talet bland index ${i}–${n - 1} är ${mn} (index ${mj}) → byt plats med ${other} på index ${i}.`;
+    explain += ` Invariant: de första ${i + 1} elementen står på sina slutgiltiga platser.`;
+    steps.push({
+      state: L.slice(),
+      hint: `Varv i = ${i}: hitta det minsta talet bland index ${i}–${n - 1} och byt det med index ${i}.`,
+      explain, zone: i === n - 2 ? { type: 'final', from: 0 } : { type: 'prefix_final', to: i + 1 }, focus: [i, mj]
+    });
+  }
+  return steps;
+}
+
+/* ---------- Insertion Sort (vänster → höger: sorterad del i början) ---------- */
+function insertionSteps(a0, mode) {
+  const L = a0.slice(), n = L.length, steps = [];
+  for (let i = 1; i < n; i++) {
+    let j = i;
+    const x = L[j], startIdx = j;
+    const iterHint = `Varv i = ${i}: ta ${x} (index ${i}), precis efter den sorterade delen (index 0–${i - 1}), och flytta det åt vänster tills grannen till vänster är mindre.`;
+    if (mode === 'fine') {
+      while (j > 0) {
+        const a = L[j - 1], b = L[j];
+        if (a > b) {
+          swap(L, j - 1, j);
+          steps.push({ state: L.slice(), hint: iterHint + ` Jämför index ${j - 1} och ${j}.`, explain: `${a} > ${b} → byt plats (flytta ${x} åt vänster).`, zone: { type: 'prefix_sorted', to: i }, focus: [j - 1, j] });
+          j--;
+        } else {
+          steps.push({ state: L.slice(), hint: iterHint + ` Jämför index ${j - 1} och ${j}.`, explain: `${a} ≤ ${b} → inget byte. while-loopen avbryts: ${x} har hittat sin plats.`, zone: { type: 'prefix_sorted', to: i }, focus: [j - 1, j] });
+          break;
+        }
+      }
+      const last = steps[steps.length - 1];
+      if (j === 0) last.explain += ` ${x} nådde första platsen (j = 0) och loopen stannar.`;
+      last.explain += ` Nu är de första ${i + 1} elementen sorterade inbördes.`;
+      last.zone = { type: 'prefix_sorted', to: i + 1 };
+    } else {
+      let moved = 0;
+      while (j > 0 && L[j - 1] > L[j]) { swap(L, j - 1, j); j--; moved++; }
+      steps.push({
+        state: L.slice(), hint: iterHint,
+        explain: moved
+          ? `${x} flyttades ${moved} steg åt vänster till index ${j}. Invariant: de första ${i + 1} elementen är sorterade inbördes, men inte nödvändigtvis på sina slutgiltiga platser.`
+          : `${x} är redan större än sin vänstra granne → inga byten. De första ${i + 1} elementen är sorterade inbördes.`,
+        zone: { type: 'prefix_sorted', to: i + 1 }, focus: [startIdx]
+      });
+    }
+  }
+  if (steps.length) steps[steps.length - 1].zone = { type: 'final', from: 0 };
+  return steps;
+}
+
+/* ---------- Mergesort (Hanna: mid = n // 2) ---------- */
+function mergeSteps(a0, mode) {
+  const L = a0.slice(), n = L.length, merges = [];
+  function ms(lo, hi, depth) {
+    if (hi - lo <= 1) return;
+    const mid = lo + Math.floor((hi - lo) / 2);
+    ms(lo, mid, depth + 1);
+    ms(mid, hi, depth + 1);
+    const left = L.slice(lo, mid), right = L.slice(mid, hi);
+    let i = 0, j = 0;
+    while (i < left.length && j < right.length) {
+      if (left[i] < right[j]) { L[lo + i + j] = left[i]; i++; }
+      else { L[lo + i + j] = right[j]; j++; }
+    }
+    while (i < left.length) { L[lo + i + j] = left[i]; i++; }
+    while (j < right.length) { L[lo + i + j] = right[j]; j++; }
+    merges.push({ lo, mid, hi, depth, left, right, result: L.slice(lo, hi), state: L.slice() });
+  }
+  ms(0, n, 0);
+  const steps = [];
+  const bounds = new Set(range(0, n + 1));
+  if (mode === 'fine') {
+    for (const m of merges) {
+      bounds.delete(m.mid);
+      steps.push({
+        state: m.state,
+        hint: `Slå ihop vänster del ${fmt(m.left)} (index ${m.lo}–${m.mid - 1}) med höger del ${fmt(m.right)} (index ${m.mid}–${m.hi - 1}).`,
+        explain: `merge(): jämför de första kvarvarande talen i båda delarna och ta det minsta varje gång → ${fmt(m.result)}. Delarna var redan sorterade var för sig (tack vare rekursionen), så sammanslagningen tar linjär tid.`,
+        zone: { type: 'runs', bounds: [...bounds] }, focus: range(m.lo, m.hi)
+      });
+    }
+  } else {
+    const S = a0.slice();
+    const maxD = merges.length ? Math.max(...merges.map(m => m.depth)) : 0;
+    for (let d = maxD; d >= 0; d--) {
+      const lvl = merges.filter(m => m.depth === d).sort((a, b) => a.lo - b.lo);
+      if (!lvl.length) continue;
+      const pairs = lvl.map(m => `${fmt(S.slice(m.lo, m.mid))} + ${fmt(S.slice(m.mid, m.hi))}`);
+      const results = [];
+      for (const m of lvl) {
+        const seg = S.slice(m.lo, m.hi).sort((a, b) => a - b);
+        for (let t = 0; t < seg.length; t++) S[m.lo + t] = seg[t];
+        bounds.delete(m.mid);
+        results.push(fmt(seg));
+      }
+      steps.push({
+        state: S.slice(),
+        hint: `Rekursionsdjup ${d}: slå ihop alla par av sorterade delar på denna nivå: ${pairs.join('   |   ')}.`,
+        explain: `Varje par slås ihop med merge() → ${results.join(', ')}. Totalt kostar en nivå O(n), och det finns log₂ n nivåer.`,
+        zone: { type: 'runs', bounds: [...bounds] }, focus: range(Math.min(...lvl.map(m => m.lo)), Math.max(...lvl.map(m => m.hi)))
+      });
+    }
+  }
+  return steps;
+}
+
+/* ---------- Quicksort (Hanna: sista elementet som pivot, pekare i/j) ---------- */
+function quickSteps(a0, mode) {
+  const L = a0.slice(), n = L.length, steps = [], fixed = new Set();
+  const zone = () => ({ type: 'set', set: [...fixed] });
+  const stack = [[0, n]];
+  while (stack.length) {
+    const [left, right] = stack.pop();
+    if (right - left <= 1) {
+      if (right - left === 1) fixed.add(left);
+      continue;
+    }
+    const fullBefore = L.slice(), fixedBefore = [...fixed];
+    let i = left, j = right - 2;
+    const p = right - 1, pv = L[p];
+    const before = L.slice(left, right), log = [];
+    const hintBase = `Partitionera index ${left}–${right - 1} ${fmt(before)} med pivot ${pv} (sista elementet).`;
+    while (i < j) {
+      while (L[i] < L[p]) i++;
+      while (i < j && L[j] >= L[p]) j--;
+      if (i < j) {
+        const a = L[i], b = L[j];
+        swap(L, i, j);
+        const msg = `i stannade på ${a} (≥ ${pv}) vid index ${i}, j stannade på ${b} (< ${pv}) vid index ${j} → byt ${a} ↔ ${b}`;
+        log.push(msg);
+        if (mode === 'fine') steps.push({ state: L.slice(), hint: hintBase + ` Flytta i framåt tills L[i] ≥ ${pv} och j bakåt tills L[j] < ${pv}.`, explain: msg + '.', zone: zone(), focus: [i, j] });
+      }
+    }
+    let pivotMsg;
+    if (L[p] <= L[i]) {
+      if (i !== p) { const a = L[i]; swap(L, p, i); pivotMsg = `Pekarna möttes vid index ${i} → byt pivoten ${pv} med ${a}. Pivoten ${pv} står nu på sin slutgiltiga plats (index ${i}).`; }
+      else pivotMsg = `i gick ända fram till pivoten (alla andra är mindre) → pivoten ${pv} står redan rätt på index ${i}.`;
+    } else {
+      pivotMsg = `L[pivot] = ${pv} > L[i] = ${L[i]} → inget byte (delen har bara två element och är redan i ordning).`;
+    }
+    fixed.add(i);
+    if (i - left === 1) fixed.add(left);
+    if (right - (i + 1) === 1) fixed.add(i + 1);
+    const pendingAfter = [];
+    if (i - left > 1) pendingAfter.push([left, i]);
+    if (right - (i + 1) > 1) pendingAfter.push([i + 1, right]);
+    for (let t = stack.length - 1; t >= 0; t--) {
+      if (stack[t][1] - stack[t][0] > 1) pendingAfter.push(stack[t]);
+    }
+    const nextDesc = [];
+    if (i - left > 1) nextDesc.push(`Vänster: index ${left}–${i - 1} ${fmt(L.slice(left, i))}`);
+    else if (i - left === 1) nextDesc.push(`Vänster: [${L[left]}] (1 tal → klar)`);
+    else nextDesc.push(`Vänster: tom`);
+    if (right - (i + 1) > 1) nextDesc.push(`Höger: index ${i + 1}–${right - 1} ${fmt(L.slice(i + 1, right))}`);
+    else if (right - (i + 1) === 1) nextDesc.push(`Höger: [${L[i + 1]}] (1 tal → klar)`);
+    else nextDesc.push(`Höger: tom`);
+
+    if (mode === 'fine') {
+      steps.push({ state: L.slice(), hint: hintBase + (log.length ? ' Pekarna har nu mötts: vad händer med pivoten?' : ` Flytta i framåt tills L[i] ≥ ${pv} och j bakåt tills L[j] < ${pv}. Var hamnar pivoten?`), explain: pivotMsg, zone: zone(), focus: [i, p] });
+    } else if (mode === 'pivot') {
+      steps.push({
+        kind: 'pivot',
+        before: fullBefore, state: L.slice(),
+        left, right, pivotIdx: p, pivotVal: pv, finalPivotIdx: i,
+        fixedBefore, fixedAfter: [...fixed],
+        pendingAfter, ijTrace: log.concat([pivotMsg]),
+        hint: `Aktiv dellista: index ${left}–${right - 1} ${fmt(before)}. Sista elementet (${pv}) är pivot.`,
+        explain: (log.length ? log.join('; ') + '. ' : 'Inga byten mellan i och j behövdes. ') + pivotMsg + ` Rekursionen går vidare till: ${nextDesc.join(' | ')}.`,
+        zone: zone(), focus: range(left, right)
+      });
+    } else {
+      steps.push({
+        state: L.slice(), hint: hintBase,
+        explain: (log.length ? log.join('; ') + '. ' : 'Inga byten mellan i och j behövdes. ') + pivotMsg +
+          ` Vänster om pivoten: allt < ${pv}, höger: allt > ${pv}. Rekursion: ${nextDesc.join(' | ')}.`,
+        zone: zone(), focus: range(left, right)
+      });
+    }
+    if (right - (i + 1) > 0) stack.push([i + 1, right]);
+    if (i - left > 0) stack.push([left, i]);
+  }
+  if (steps.length) {
+    steps[steps.length - 1].zone = { type: 'final', from: 0 };
+    if (mode === 'pivot') steps[steps.length - 1].fixedAfter = range(0, n);
+  }
+  return steps;
+}
+
+/* ---------- BST ---------- */
+function BN(d) { this.data = d; this.left = null; this.right = null; }
+function bstInsert(node, d) {
+  if (!node) return new BN(d);
+  if (d < node.data) node.left = bstInsert(node.left, d);
+  else if (d > node.data) node.right = bstInsert(node.right, d);
+  return node;
+}
+function traverse(node, kind, out = []) {
+  if (!node) return out;
+  if (kind === 'preorder') out.push(node.data);
+  traverse(node.left, kind, out);
+  if (kind === 'inorder') out.push(node.data);
+  traverse(node.right, kind, out);
+  if (kind === 'postorder') out.push(node.data);
+  return out;
+}
+function maxNode(nd) { return nd.right ? maxNode(nd.right) : nd; }
+function findNode(nd, d) { while (nd && nd.data !== d) nd = d < nd.data ? nd.left : nd.right; return nd; }
+function bstRemove(node, d) {
+  if (!node) return null;
+  if (d === node.data) {
+    if (!node.left) return node.right;
+    if (!node.right) return node.left;
+    const m = maxNode(node.left);
+    const t = node.data; node.data = m.data; m.data = t;
+    node.left = bstRemove(node.left, d);
+  } else if (d < node.data) node.left = bstRemove(node.left, d);
+  else node.right = bstRemove(node.right, d);
+  return node;
+}
+function allNodes(nd, out = []) { if (nd) { out.push(nd); allNodes(nd.left, out); allNodes(nd.right, out); } return out; }
+function insertPath(root, d) {
+  const path = []; let nd = root, parent = null, side = '';
+  while (nd) { parent = nd; if (d < nd.data) { path.push(`${d} < ${nd.data} → vänster`); side = 'vänster'; nd = nd.left; } else { path.push(`${d} > ${nd.data} → höger`); side = 'höger'; nd = nd.right; } }
+  return { path, parent, side };
+}
+// ==LOGIC END==
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const META = {
+  overview: { name: 'Översikt & Big-O', sub: 'Hur du svarar på de tre muntafrågorna, Big-O och jämförelse av alla algoritmer.' },
+  binary: { name: 'Binärsökning', sub: 'F24: söndra och härska för sökning i en sorterad lista.', type: 'binary' },
+  bubble: { name: 'Bubble Sort', sub: 'F25: byt grannar i fel ordning tills listan är sorterad.', type: 'sort', gen: bubbleSteps, init: n => ({ type: 'final', from: n }) },
+  selection: { name: 'Selection Sort', sub: 'F26: välj ut det minsta och placera det först (vänster till höger).', type: 'sort', gen: selectionSteps, init: () => ({ type: 'prefix_final', to: 0 }) },
+  insertion: { name: 'Insertion Sort', sub: 'F26: sätt in nästa element på rätt plats i den sorterade delen (vänster till höger).', type: 'sort', gen: insertionSteps, init: () => ({ type: 'prefix_sorted', to: 1 }) },
+  merge: { name: 'Mergesort', sub: 'F27: dela på mitten, sortera rekursivt och slå ihop (merge).', type: 'sort', gen: mergeSteps, init: n => ({ type: 'runs', bounds: range(0, n + 1) }) },
+  quick: { name: 'Quicksort', sub: 'F28: partitionera kring en pivot och sortera delarna rekursivt.', type: 'sort', gen: quickSteps, init: n => ({ type: 'set', set: [] }) },
+  hash: { name: 'Hashtabell', sub: 'F32: räkna ut var nyckeln ska ligga med hash(key) % antal hinkar.', type: 'hash' },
+  bst: { name: 'BST & traversering', sub: 'F35–F37: traverseringar, insättning och borttagning i binära sökträd.', type: 'bst' }
+};
+
+let cur = 'overview', tab = 'theory';
+const $ = s => document.querySelector(s);
+const esc = s => String(s);
+
+function randList(n, max) {
+  const s = new Set();
+  while (s.size < n) s.add(1 + Math.floor(Math.random() * max));
+  return [...s];
+}
+function isSorted(a) { for (let i = 1; i < a.length; i++) if (a[i - 1] > a[i]) return false; return true; }
+function randUnsorted(n) { let a; do { a = randList(n, 60); } while (isSorted(a)); return a; }
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); swap(b, i, j); } return b; }
+
+function show(k) {
+  cur = k;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.k === k));
+  $('#title').textContent = META[k].name;
+  $('#subtitle').textContent = META[k].sub;
+  document.querySelectorAll('section[data-th]').forEach(s => s.style.display = s.dataset.th === k ? '' : 'none');
+  const hasTrainer = !!META[k].type;
+  $('#tabs button[data-tab="train"]').style.display = hasTrainer ? '' : 'none';
+  if (!hasTrainer && tab === 'train') setTab('theory'); else setTab(tab);
+  window.scrollTo(0, 0);
+}
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#theory').style.display = t === 'theory' ? '' : 'none';
+  $('#train').style.display = t === 'train' ? '' : 'none';
+  $('#quiz').style.display = t === 'quiz' ? '' : 'none';
+  if (t === 'train') startTrainer();
+  else if (t === 'quiz') startQuiz();
+}
+function startTrainer() {
+  const type = META[cur].type;
+  if (type === 'sort') { if (!S || S.algo !== cur) newSortRun(false); else renderSort(); }
+  else if (type === 'binary') { if (!B) newBinary(); else renderBinary(); }
+  else if (type === 'hash') { if (!H) newHash(); else renderHash(); }
+  else if (type === 'bst') { if (!T) newBST(); else renderBST(); }
+}
+
+/* ---------- drag & drop (pekarhändelser – fungerar med mus och touch) ---------- */
+function enableDrag(root, onChange) {
+  let st = null, selected = null;
+  root.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.dcard');
+    if (!card || !root.contains(card) || e.button > 0) return;
+    e.preventDefault();
+    const r = card.getBoundingClientRect();
+    st = { card, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height, dragging: false, ph: null };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+  function startDrag() {
+    st.dragging = true;
+    if (selected) { selected.classList.remove('sel'); selected = null; }
+    const ph = document.createElement('div');
+    ph.className = 'ph';
+    ph.style.width = st.w + 'px'; ph.style.height = st.h + 'px';
+    st.card.before(ph);
+    st.ph = ph;
+    st.card.style.width = st.w + 'px'; st.card.style.height = st.h + 'px';
+    st.card.classList.add('dragging');
+    root.querySelectorAll('.dcard').forEach(c => c.classList.remove('ok', 'bad'));
+  }
+  function move(e) {
+    if (!st) return;
+    if (!st.dragging) {
+      if (Math.hypot(e.clientX - st.x0, e.clientY - st.y0) < 6) return;
+      startDrag();
+    }
+    st.card.style.left = (e.clientX - st.dx) + 'px';
+    st.card.style.top = (e.clientY - st.dy) + 'px';
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const zone = el && el.closest('.zone');
+    if (!zone || !root.contains(zone)) return;
+    const kids = [...zone.children].filter(c => c.classList.contains('dcard') && c !== st.card);
+    let before = null;
+    for (const c of kids) {
+      const r = c.getBoundingClientRect();
+      if (e.clientY < r.top) { before = c; break; }
+      if (e.clientY <= r.bottom && e.clientX < r.left + r.width / 2) { before = c; break; }
+    }
+    if (before) { if (st.ph.nextSibling !== before) zone.insertBefore(st.ph, before); }
+    else if (zone.lastElementChild !== st.ph) zone.appendChild(st.ph);
+  }
+  function up() {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+    if (!st) return;
+    const card = st.card;
+    if (st.dragging) {
+      st.ph.replaceWith(card);
+      card.classList.remove('dragging');
+      card.style.left = card.style.top = card.style.width = card.style.height = '';
+      st = null;
+      onChange && onChange();
+      return;
+    }
+    st = null;
+    // klick: välj två kort för att byta plats
+    if (selected && selected !== card && selected.parentNode === card.parentNode) {
+      const tmp = document.createElement('span');
+      selected.before(tmp); card.before(selected); tmp.replaceWith(card);
+      selected.classList.remove('sel'); selected = null;
+      root.querySelectorAll('.dcard').forEach(c => c.classList.remove('ok', 'bad'));
+      onChange && onChange();
+    } else if (selected === card) { card.classList.remove('sel'); selected = null; }
+    else { if (selected) selected.classList.remove('sel'); selected = card; card.classList.add('sel'); }
+  }
+}
+
+/* =====================================================================
+   SORTERINGSTRÄNARE
+   ===================================================================== */
+let S = null;
+function newSortRun(keepList) {
+  let prevMode = S ? S.mode : 'pass', prevN = S ? S.n : 7;
+  if (cur === 'quick' && (!S || S.algo !== 'quick')) { prevMode = 'pivot'; prevN = 10; }
+  else if (cur !== 'quick' && prevMode === 'pivot') { prevMode = 'pass'; }
+  if (!keepList || !S || S.algo !== cur) S = { algo: cur, mode: prevMode, n: prevN, initial: randUnsorted(prevN) };
+  S.steps = META[cur].gen(S.initial, S.mode);
+  S.k = 0; S.hint = false; S.answered = false; S.showAll = false; S.fb = ''; S.pivotPicked = false; S.ijShown = false; S.wrongPivot = null; S.pivotMsg = '';
+  renderSort();
+}
+function zoneClass(zone, idx) {
+  if (!zone) return '';
+  if (zone.type === 'final' && idx >= zone.from) return 'final';
+  if (zone.type === 'sorted' && idx >= zone.from) return 'sortedpart';
+  if (zone.type === 'prefix_final' && idx < zone.to) return 'final';
+  if (zone.type === 'prefix_sorted' && idx < zone.to) return 'sortedpart';
+  if (zone.type === 'set' && zone.set.includes(idx)) return 'final';
+  return '';
+}
+function cardsHTML(arr, zone, focus, withIdx) {
+  let h = '';
+  arr.forEach((v, idx) => {
+    if (zone && zone.type === 'runs' && idx > 0 && zone.bounds.includes(idx)) h += '<div class="runsep"></div>';
+    const cls = ['card', zoneClass(zone, idx), focus && focus.includes(idx) ? 'focus' : ''].join(' ');
+    h += `<div class="${cls}">${v}${withIdx ? `<small>${idx}</small>` : ''}</div>`;
+  });
+  return h;
+}
+function legendHTML(algo) {
+  const parts = [];
+  if (algo === 'bubble' || algo === 'selection') parts.push('<span class="lg-final">slutgiltig plats (invariant)</span>');
+  if (algo === 'insertion') parts.push('<span class="lg-sorted">sorterad del (inbördes)</span>', '<span class="lg-final">helt klar</span>');
+  if (algo === 'quick') parts.push('<span class="lg-final">pivot / slutgiltig plats</span>');
+  if (algo === 'merge') parts.push('<span class="lg-sep">gräns mellan sorterade delar</span>');
+  parts.push('<span class="lg-focus">ledtråd: berörda index</span>');
+  return `<div class="legend">${parts.join('')}</div>`;
+}
+const MODE_NOTES = {
+  bubble: { pass: 'Ett steg = ett helt pass (hela inre loopen).', fine: 'Ett steg = en jämförelse av två grannar (byt eller inte).' },
+  selection: { pass: 'Ett steg = ett varv: hitta minsta till höger och byt det till första osorterade platsen till vänster.', fine: 'Selection Sort gör exakt ett byte per varv, så båda lägena ger samma steg.' },
+  insertion: { pass: 'Ett steg = ett helt varv: ett element sätts in i den sorterade delen.', fine: 'Ett steg = en jämförelse i while-loopen (byt, eller stanna).' },
+  merge: { pass: 'Ett steg = en hel rekursionsnivå: alla sammanslagningar på samma djup.', fine: 'Ett steg = en enskild merge() i den ordning rekursionen gör dem.' },
+  quick: {
+    pivot: 'Välj först rätt pivot i den aktiva dellistan (klicka), och dra sedan korten i just den delen så som partitioneringen slutar.',
+    pass: 'Ett steg = en hel partitionering (ett anrop till partition).',
+    fine: 'Ett steg = ett enskilt byte (i ↔ j, eller pivoten på plats).'
+  }
+};
+function pivotCardsHTML(step, picked, wrongIdx) {
+  return step.before.map((v, idx) => {
+    const inActive = idx >= step.left && idx < step.right;
+    const isFixed = step.fixedBefore.includes(idx);
+    const cls = ['card'];
+    if (isFixed) cls.push('final');
+    else if (inActive) {
+      cls.push('activecard');
+      if (!picked) cls.push('click');
+      if (picked && idx === step.pivotIdx) cls.push('pivotpick');
+      if (wrongIdx === idx) cls.push('bad', 'shake');
+    } else {
+      cls.push('dim');
+    }
+    return `<div class="${cls.join(' ')}" data-i="${idx}">${v}<small>${idx}</small></div>`;
+  }).join('');
+}
+function renderSort() {
+  const meta = META[S.algo], n = S.initial.length, steps = S.steps, k = S.k;
+  const curState = k === 0 ? S.initial : steps[k - 1].state;
+  const zone = k === 0 ? meta.init(n) : steps[k - 1].zone;
+  const step = steps[k];
+  const isPivot = S.mode === 'pivot' && step && step.kind === 'pivot';
+  let hist = '';
+  const upto = S.showAll ? steps.length : k;
+  for (let t = 0; t < upto; t++) {
+    const s = steps[t];
+    hist += `<div class="hstep ${t >= k ? 'future' : ''}"><b>Steg ${t + 1}</b> → <span class="mono">${fmt(s.state)}</span><div class="muted">${s.hint}</div><div>${s.explain}</div></div>`;
+  }
+  const modeButtons = S.algo === 'quick'
+    ? `<button data-mode="pivot" class="${S.mode === 'pivot' ? 'on' : ''}">Rekursiv pivot</button>
+       <button data-mode="pass" class="${S.mode === 'pass' ? 'on' : ''}">Hela pass</button>
+       <button data-mode="fine" class="${S.mode === 'fine' ? 'on' : ''}">Enskilda steg</button>`
+    : `<button data-mode="pass" class="${S.mode === 'pass' ? 'on' : ''}">Hela pass</button>
+       <button data-mode="fine" class="${S.mode === 'fine' ? 'on' : ''}">Enskilda steg</button>`;
+
+  let mainZoneHTML = '';
+  if (!step) {
+    mainZoneHTML = `
+      <div class="lbl">Färdig lista</div>
+      <div class="row">${cardsHTML(curState, zone, null, true)}</div>
+      <div class="fb ok">🎉 <strong>Klart!</strong> Listan är sorterad: <span class="mono">${fmt(curState)}</span>. Algoritmen behövde ${steps.length} ${S.mode === 'pivot' ? 'partitioneringar' : 'steg'}.</div>
+      <div class="btns"><button class="btn" id="again">🎲 Ny lista</button><button class="btn gray" id="restart">↺ Samma lista igen</button></div>`;
+  } else if (isPivot) {
+    const activeSlice = step.before.slice(step.left, step.right);
+    const waitingHTML = step.pendingAfter.length
+      ? step.pendingAfter.map(([l, r]) => `<span class="stackpill">[${l}–${r - 1}]</span>`).join('')
+      : '<span class="muted">(inga fler dellistor efter denna)</span>';
+    mainZoneHTML = `
+      <div class="lbl">Hela listan — aktiv dellista: index ${step.left}–${step.right - 1} ${fmt(activeSlice)}</div>
+      <div class="row" id="pivotpickrow">${pivotCardsHTML(step, S.pivotPicked, S.wrongPivot)}</div>
+      <div class="stackbar">
+        <span class="muted">Rekursion just nu:</span>
+        <span class="stackpill cur">quicksort(${step.left}, ${step.right}) → index ${step.left}–${step.right - 1}</span>
+        <span class="muted">Väntar efteråt:</span>
+        ${waitingHTML}
+      </div>
+      ${!S.pivotPicked ? `
+        <div class="lbl">Steg A — Välj pivot: vilket element blir <strong>pivot</strong> för just den aktiva delen ${fmt(activeSlice)}? <span class="muted">(klicka på rätt kort ovan)</span></div>
+        <div class="btns"><button class="btn gray" id="revealpivot">👁 Visa pivot</button></div>
+        ${S.pivotMsg ? `<div class="fb bad">${S.pivotMsg}</div>` : ''}
+      ` : `
+        ${S.pivotMsg ? `<div class="fb ok">${S.pivotMsg}</div>` : ''}
+        <div class="lbl">Steg B — Partitionera bara den aktiva delen (${fmt(activeSlice)}) kring pivot <span class="target-box" style="font-size:16px;padding:2px 10px">${step.pivotVal}</span> <span class="muted">(dra korten: allt &lt; ${step.pivotVal} till vänster, allt &gt; ${step.pivotVal} till höger)</span></div>
+        <div class="row zone" id="predrow">${activeSlice.map((v, idx) => `<div class="card dcard ${step.left + idx === step.pivotIdx ? 'pivotpick' : ''}" data-v="${v}">${v}</div>`).join('')}</div>
+        <div class="btns">
+          <button class="btn green" id="check">✔ Kolla</button>
+          <button class="btn gray" id="ijbtn">👣 Visa i/j-pekare</button>
+          <button class="btn gray" id="reveal">👁 Visa svar</button>
+          <button class="btn gray" id="resetp">↺ Återställ</button>
+          <button class="btn" id="next">Nästa rekursion →</button>
+        </div>
+        ${S.ijShown ? `<div class="fb info">👣 <strong>Så går i och j i index ${step.left}–${step.right - 1}:</strong><br>${step.ijTrace.map(x => '• ' + x).join('<br>')}</div>` : ''}
+        <div id="fb"></div>
+      `}
+    `;
+  } else {
+    mainZoneHTML = `
+      <div class="lbl">Nuvarande lista ${k === 0 ? '(start)' : `(efter steg ${k} av ${steps.length})`}</div>
+      <div class="row">${cardsHTML(curState, zone, S.hint && step ? step.focus : null, true)}</div>
+      ${legendHTML(S.algo)}
+      <div class="lbl">Din förutsägelse: hur ser listan ut efter steg ${k + 1} av ${steps.length}? <span class="muted">(dra korten, eller klicka på två kort för att byta plats)</span></div>
+      <div class="row zone" id="predrow">${curState.map(v => `<div class="card dcard" data-v="${v}">${v}</div>`).join('')}</div>
+      <div class="btns">
+        <button class="btn green" id="check">✔ Kolla</button>
+        <button class="btn gray" id="hintb">💡 Ledtråd</button>
+        <button class="btn gray" id="reveal">👁 Visa svar</button>
+        <button class="btn gray" id="resetp">↺ Återställ</button>
+        <button class="btn" id="next">Nästa steg →</button>
+      </div>
+      ${S.hint ? `<div class="fb info">💡 ${step.hint}</div>` : ''}
+      <div id="fb"></div>`;
+  }
+
+  $('#trainer').innerHTML = `
+    <div class="tcontrols">
+      <div class="seg" id="modeseg">${modeButtons}</div>
+      <label>Antal tal <select id="nsel">${[5, 6, 7, 8, 10].map(x => `<option ${x === S.n ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      <button class="btn ghost" id="newlist">🎲 Ny slumpad lista</button>
+    </div>
+    <div class="modenote">${MODE_NOTES[S.algo][S.mode]}</div>
+    <div class="lbl">Startlista: <span class="mono">${fmt(S.initial)}</span></div>
+    <div class="progress"><div style="width:${steps.length ? (k / steps.length * 100) : 100}%"></div></div>
+    ${mainZoneHTML}
+    <h4 style="margin:18px 0 8px">Historik</h4>
+    <div class="hist">${hist || '<span class="muted">Inga steg gjorda ännu.</span>'}</div>
+    <div class="btns"><button class="btn gray" id="showall">${S.showAll ? 'Dölj facit' : 'Visa alla steg (facit)'}</button></div>
+  `;
+  document.querySelectorAll('#modeseg button').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; newSortRun(true); });
+  $('#nsel').onchange = e => { S.n = +e.target.value; S.algo = null; newSortRun(false); };
+  $('#newlist').onclick = () => { S.algo = null; newSortRun(false); };
+  $('#showall').onclick = () => { S.showAll = !S.showAll; renderSort(); };
+  if (!step) {
+    $('#again').onclick = () => { S.algo = null; newSortRun(false); };
+    $('#restart').onclick = () => newSortRun(true);
+    return;
+  }
+  if (isPivot && !S.pivotPicked) {
+    document.querySelectorAll('#pivotpickrow .card').forEach(c => c.onclick = () => {
+      const idx = +c.dataset.i;
+      if (idx === step.pivotIdx) {
+        S.pivotPicked = true; S.wrongPivot = null;
+        S.pivotMsg = `✅ Rätt! I den aktiva delen (index ${step.left}–${step.right - 1}) väljs alltid det sista elementet som pivot: <strong>${step.pivotVal}</strong> (index ${step.pivotIdx}).`;
+        renderSort();
+      } else {
+        S.wrongPivot = idx;
+        if (idx < step.left || idx >= step.right) S.pivotMsg = `❌ Det kortet ligger utanför den aktiva dellistan (index ${step.left}–${step.right - 1}).`;
+        else S.pivotMsg = `❌ Inte riktigt — Hannas Quicksort väljer alltid det <strong>sista</strong> elementet i den <strong>aktuella dellistan</strong> (index ${step.right - 1}), inte index ${idx}.`;
+        renderSort();
+      }
+    });
+    $('#revealpivot').onclick = () => {
+      S.pivotPicked = true; S.wrongPivot = null;
+      S.pivotMsg = `👁 Sista elementet i den aktiva delen (index ${step.left}–${step.right - 1}) är <strong>${step.pivotVal}</strong> (index ${step.pivotIdx}).`;
+      renderSort();
+    };
+    return;
+  }
+  const pr = $('#predrow');
+  enableDrag(pr, () => { $('#fb').innerHTML = ''; });
+  const expected = isPivot ? step.state.slice(step.left, step.right) : step.state;
+  const resetSlice = isPivot ? step.before.slice(step.left, step.right) : curState;
+  $('#check').onclick = () => {
+    const cards = [...pr.querySelectorAll('.dcard')];
+    const pred = cards.map(c => +c.dataset.v);
+    let ok = 0;
+    cards.forEach((c, idx) => { const g = pred[idx] === expected[idx]; c.classList.toggle('ok', g); c.classList.toggle('bad', !g); if (g) ok++; });
+    if (ok === expected.length) {
+      S.answered = true;
+      $('#fb').innerHTML = `<div class="fb ok">✅ <strong>Rätt!</strong> ${step.explain}</div>`;
+    } else {
+      $('#fb').innerHTML = `<div class="fb bad">❌ ${ok} av ${expected.length} kort står rätt. Röda kort står fel. Försök igen, eller tryck <strong>${isPivot ? 'Visa i/j-pekare' : 'Ledtråd'}</strong> / <strong>Visa svar</strong>.</div>`;
+    }
+  };
+  if (isPivot) $('#ijbtn').onclick = () => { S.ijShown = true; renderSort(); };
+  else $('#hintb').onclick = () => { S.hint = true; renderSort(); };
+  $('#reveal').onclick = () => {
+    pr.innerHTML = expected.map(v => `<div class="card dcard ok" data-v="${v}">${v}</div>`).join('');
+    $('#fb').innerHTML = `<div class="fb info">👁 <strong>Facit:</strong> <span class="mono">${fmt(expected)}</span><br>${step.explain}</div>`;
+  };
+  $('#resetp').onclick = () => {
+    pr.innerHTML = resetSlice.map((v, idx) => `<div class="card dcard ${isPivot && step.left + idx === step.pivotIdx ? 'pivotpick' : ''}" data-v="${v}">${v}</div>`).join('');
+    $('#fb').innerHTML = '';
+  };
+  $('#next').onclick = () => { S.k++; S.hint = false; S.answered = false; S.pivotPicked = false; S.ijShown = false; S.wrongPivot = null; S.pivotMsg = ''; renderSort(); };
+}
+
+/* =====================================================================
+   BINÄRSÖKNING
+   ===================================================================== */
+let B = null;
+function newBinary() {
+  const n = 11;
+  const arr = randList(n, 99).sort((a, b) => a - b);
+  let target;
+  if (Math.random() < 0.65) target = arr[Math.floor(Math.random() * n)];
+  else { do { target = 1 + Math.floor(Math.random() * 99); } while (arr.includes(target)); }
+  B = { arr, target, lo: 0, hi: n, log: [], done: false, found: false, steps: 0, wrong: null, msg: '' };
+  renderBinary();
+}
+function renderBinary() {
+  const { arr, lo, hi, target } = B;
+  const len = hi - lo;
+  const cards = arr.map((v, idx) => {
+    const cls = ['card', 'click'];
+    if (idx < lo || idx >= hi) cls.push('dim');
+    if (B.found && B.foundIdx === idx) cls.push('final');
+    if (B.wrong === idx) cls.push('bad', 'shake');
+    return `<div class="${cls.join(' ')}" data-i="${idx}">${v}<small>${idx}</small></div>`;
+  }).join('');
+  const maxSteps = Math.floor(Math.log2(arr.length)) + 1;
+  $('#trainer').innerHTML = `
+    <div class="tcontrols"><button class="btn ghost" id="bnew">🎲 Ny lista &amp; nytt tal</button></div>
+    <p>Version: Hannas första version (F24). <code>median = len(L) // 2</code>. Är talet lika med medianen är det hittat. Är det mindre, sök i <code>L[:median]</code>. Är det större, sök i <code>L[median + 1:]</code>.</p>
+    <div class="lbl">Sök efter: <span class="target-box">${target}</span></div>
+    <div class="lbl">${B.done ? 'Sökningen är klar.' : `Aktiv del: index ${lo}–${hi - 1} (${len} element). <span class="muted">Klicka på kortet som är medianen: ${len} // 2 = ${Math.floor(len / 2)} steg in i den aktiva delen.</span>`}</div>
+    <div class="row" id="brow">${cards}</div>
+    ${B.msg ? `<div class="fb ${B.msgType}">${B.msg}</div>` : ''}
+    ${B.done ? `<div class="fb ${B.found ? 'ok' : 'info'}">${B.found ? `🎉 Hittade ${target} efter ${B.steps} jämförelser.` : `🔍 ${target} finns inte i listan. Det krävde ${B.steps} jämförelser, vilket är sämsta fallet.`} För n = ${arr.length} krävs högst ⌊log₂ ${arr.length}⌋ + 1 = ${maxSteps} jämförelser. Linjär sökning hade kunnat kräva ${arr.length}.</div>
+      <div class="btns"><button class="btn" id="bnew2">🎲 Ny uppgift</button></div>` : ''}
+    <h4 style="margin:16px 0 6px">Logg</h4>
+    <div class="hist">${B.log.map((l, i) => `<div class="hstep"><b>Steg ${i + 1}</b> ${l}</div>`).join('') || '<span class="muted">Inga steg ännu.</span>'}</div>
+  `;
+  $('#bnew').onclick = newBinary;
+  if (B.done) { $('#bnew2').onclick = newBinary; return; }
+  document.querySelectorAll('#brow .card').forEach(c => c.onclick = () => clickBinary(+c.dataset.i));
+}
+function clickBinary(idx) {
+  if (B.done || idx < B.lo || idx >= B.hi) return;
+  const len = B.hi - B.lo, m = B.lo + Math.floor(len / 2);
+  if (idx !== m) {
+    B.wrong = idx; B.msgType = 'bad';
+    B.msg = `❌ Inte medianen. Den aktiva delen har ${len} element → median = ${len} // 2 = ${Math.floor(len / 2)} steg in i delen → index ${m} (talet ${B.arr[m]}).`;
+    renderBinary(); return;
+  }
+  B.wrong = null; B.steps++;
+  const v = B.arr[m];
+  if (B.target === v) {
+    B.log.push(`Median = ${v} (index ${m}). ${B.target} == ${v} → <strong>return True</strong>`);
+    B.done = true; B.found = true; B.foundIdx = m; B.msg = '';
+  } else if (B.target < v) {
+    B.log.push(`Median = ${v} (index ${m}). ${B.target} < ${v} → sök i vänstra halvan (index ${B.lo}–${m - 1}).`);
+    B.hi = m; B.msgType = 'ok'; B.msg = `✅ Rätt median! ${B.target} < ${v}, så halva listan kastas bort.`;
+  } else {
+    B.log.push(`Median = ${v} (index ${m}). ${B.target} > ${v} → sök i högra halvan (index ${m + 1}–${B.hi - 1}).`);
+    B.lo = m + 1; B.msgType = 'ok'; B.msg = `✅ Rätt median! ${B.target} > ${v}, så halva listan kastas bort.`;
+  }
+  if (!B.done && B.hi - B.lo === 0) {
+    B.log.push(`Den aktiva delen är tom (len(L) == 0) → <strong>return False</strong>`);
+    B.done = true; B.msg = '';
+  }
+  renderBinary();
+}
+
+/* =====================================================================
+   HASHTABELL
+   ===================================================================== */
+let H = null;
+function newHash() { H = { keys: randList(7, 99), b: 5, phase: 1, msg: '' }; renderHash(); }
+function renderHash() {
+  const { keys, b } = H;
+  let buckets = '';
+  for (let i = 0; i < b; i++) buckets += `<div class="bucket"><div class="bl">Hink ${i}</div><div class="row zone" data-b="${i}"></div></div>`;
+  $('#trainer').innerHTML = `
+    <div class="tcontrols"><button class="btn ghost" id="hnew">🎲 Nya nycklar</button></div>
+    <p>${H.phase === 1
+      ? `Sätt in nycklarna med <code>put</code> i en tabell med <strong>${b} hinkar</strong>. Index = <code>hash(key) % ${b}</code> (för heltal är <code>hash(k) == k</code>). Dra varje nyckel till rätt hink.`
+      : `<strong>Rehashing!</strong> Tabellen har dubblats till <strong>${b} hinkar</strong>. Alla element sätts in på nytt med <code>hash(key) % ${b}</code>. Dra nycklarna till sina nya hinkar.`}</p>
+    <div class="lbl">Nycklar att sätta in (i insättningsordning)</div>
+    <div class="row zone" id="hpool">${keys.map(k => `<div class="card dcard" data-v="${k}">${k}</div>`).join('')}</div>
+    <div class="buckets" id="hbuckets">${buckets}</div>
+    <div class="btns">
+      <button class="btn green" id="hcheck">✔ Kolla</button>
+      <button class="btn gray" id="hreveal">👁 Visa svar</button>
+      ${H.phase === 1 ? `<button class="btn" id="hrehash">Rehash → ${b * 2} hinkar</button>` : `<button class="btn" id="hrestart">↺ Börja om med ${b / 2} hinkar</button>`}
+    </div>
+    <div id="hfb">${H.msg}</div>
+    <p class="muted">Lastfaktor: n / b = ${keys.length} / ${b} = ${(keys.length / b).toFixed(2)}. Ju fler element per hink, desto längre linjär sökning i hinken.</p>
+  `;
+  const root = $('#trainer');
+  enableDrag(root, () => { $('#hfb').innerHTML = ''; });
+  $('#hnew').onclick = newHash;
+  $('#hcheck').onclick = () => {
+    const pool = $('#hpool').querySelectorAll('.dcard').length;
+    let bad = 0;
+    document.querySelectorAll('#hbuckets .zone').forEach(z => {
+      const bi = +z.dataset.b;
+      z.querySelectorAll('.dcard').forEach(c => { const g = (+c.dataset.v) % b === bi; c.classList.toggle('ok', g); c.classList.toggle('bad', !g); if (!g) bad++; });
+    });
+    const coll = collisions();
+    if (pool) $('#hfb').innerHTML = `<div class="fb info">Det finns ${pool} nycklar kvar att placera.${bad ? ` ${bad} placerade står fel.` : ''}</div>`;
+    else if (bad) $('#hfb').innerHTML = `<div class="fb bad">❌ ${bad} nycklar ligger i fel hink. Räkna <code>nyckel % ${b}</code> igen.</div>`;
+    else $('#hfb').innerHTML = `<div class="fb ok">✅ Alla rätt! ${explainHash()}${coll}</div>`;
+  };
+  $('#hreveal').onclick = () => {
+    $('#hpool').innerHTML = '';
+    keys.forEach(k => { const z = document.querySelector(`#hbuckets .zone[data-b="${k % b}"]`); z.insertAdjacentHTML('beforeend', `<div class="card dcard ok" data-v="${k}">${k}</div>`); });
+    $('#hfb').innerHTML = `<div class="fb info">👁 ${explainHash()}${collisions()}</div>`;
+  };
+  if (H.phase === 1) $('#hrehash').onclick = () => { H.b *= 2; H.phase = 2; H.msg = ''; renderHash(); };
+  else $('#hrestart').onclick = () => { H.b /= 2; H.phase = 1; H.msg = ''; renderHash(); };
+}
+function explainHash() { return 'Uträkning: ' + H.keys.map(k => `${k} % ${H.b} = <strong>${k % H.b}</strong>`).join(', ') + '.'; }
+function collisions() {
+  const m = {};
+  H.keys.forEach(k => { (m[k % H.b] = m[k % H.b] || []).push(k); });
+  const c = Object.entries(m).filter(([, v]) => v.length > 1).map(([i, v]) => `hink ${i}: ${v.join(', ')}`);
+  return c.length ? `<br><strong>Kollisioner</strong> (flera nycklar i samma hink): ${c.join('; ')}. <code>get</code> måste söka linjärt i de hinkarna.` : '<br>Inga kollisioner, så varje hink har högst ett element.';
+}
+
+/* =====================================================================
+   BST
+   ===================================================================== */
+let T = null;
+const TASKS = { inorder: 'Inorder', preorder: 'Preorder', postorder: 'Postorder', insert: 'Sätt in', remove: 'Ta bort (2 barn)' };
+function newBST() {
+  let keys, root;
+  do { keys = randList(8, 99); root = null; for (const k of keys) root = bstInsert(root, k); }
+  while (!allNodes(root).some(nd => nd.left && nd.right));
+  T = { keys, root, task: T ? T.task : 'inorder' };
+  setupTask(); renderBST();
+}
+function setupTask() {
+  T.msg = ''; T.done = false; T.hl = {};
+  if (['inorder', 'preorder', 'postorder'].includes(T.task)) {
+    T.answer = traverse(T.root, T.task);
+    do { T.shuffled = shuffle(T.answer); } while (T.shuffled.join() === T.answer.join());
+  } else if (T.task === 'insert') {
+    const present = allNodes(T.root).map(nd => nd.data);
+    do { T.newKey = 1 + Math.floor(Math.random() * 99); } while (present.includes(T.newKey));
+    T.ip = insertPath(T.root, T.newKey);
+  } else if (T.task === 'remove') {
+    const cands = allNodes(T.root).filter(nd => nd.left && nd.right);
+    if (!cands.length) { newBST(); return; }
+    const nd = cands[Math.floor(Math.random() * cands.length)];
+    T.rem = nd.data; T.repl = maxNode(nd.left).data;
+    T.hl = { [T.rem]: 'target' };
+  }
+}
+function drawTree(root, hl, clickable) {
+  const pos = []; let idx = 0;
+  (function walk(nd, d) { if (!nd) return; walk(nd.left, d + 1); pos.push({ nd, x: idx++, d }); walk(nd.right, d + 1); })(root, 0);
+  const map = new Map(pos.map(p => [p.nd, p]));
+  const X = p => p.x * 50 + 34, Y = p => p.d * 66 + 30;
+  const W = Math.max(1, idx) * 50 + 18, maxD = Math.max(0, ...pos.map(p => p.d)), Hh = (maxD + 1) * 66 + 14;
+  let lines = '', nodes = '';
+  for (const p of pos) {
+    for (const ch of [p.nd.left, p.nd.right]) if (ch) { const q = map.get(ch); lines += `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}"/>`; }
+    nodes += `<g class="node ${hl[p.nd.data] || ''}" data-v="${p.nd.data}"><circle cx="${X(p)}" cy="${Y(p)}" r="19"/><text x="${X(p)}" y="${Y(p)}">${p.nd.data}</text></g>`;
+  }
+  return `<svg class="${clickable ? 'clickable' : ''}" viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}">${lines}${nodes}</svg>`;
+}
+function renderBST() {
+  const isTrav = ['inorder', 'preorder', 'postorder'].includes(T.task);
+  const rules = { inorder: 'vänster → nod → höger', preorder: 'nod → vänster → höger', postorder: 'vänster → höger → nod' };
+  let taskHTML = '';
+  if (isTrav) {
+    taskHTML = `
+      <div class="lbl">Dra korten i <strong>${TASKS[T.task]}</strong>-ordning (${rules[T.task]}):</div>
+      <div class="row zone" id="travrow">${T.shuffled.map(v => `<div class="card dcard" data-v="${v}">${v}</div>`).join('')}</div>
+      <div class="btns"><button class="btn green" id="tcheck">✔ Kolla</button><button class="btn gray" id="treveal">👁 Visa svar</button><button class="btn" id="tnext">Nytt träd</button></div>`;
+  } else if (T.task === 'insert') {
+    taskHTML = `
+      <div class="lbl">Sätt in <span class="target-box">${T.newKey}</span>. Klicka på noden som blir dess <strong>förälder</strong>.</div>
+      <div class="btns"><button class="btn gray" id="treveal">👁 Visa svar</button><button class="btn" id="tnext">Nytt träd</button></div>`;
+  } else {
+    taskHTML = `
+      <div class="lbl">Ta bort <span class="target-box">${T.rem}</span> (markerad, har två barn). Klicka på noden som den ska <strong>byta plats med</strong> enligt Hannas metod.</div>
+      <div class="btns"><button class="btn gray" id="treveal">👁 Visa svar</button><button class="btn" id="tnext">Nytt träd</button></div>`;
+  }
+  $('#trainer').innerHTML = `
+    <div class="tcontrols"><div class="seg" id="taskseg">${Object.entries(TASKS).map(([k, v]) => `<button data-t="${k}" class="${T.task === k ? 'on' : ''}">${v}</button>`).join('')}</div></div>
+    <p class="muted">Trädet byggdes genom att sätta in: <span class="mono">${T.keys.join(', ')}</span></p>
+    <div class="treewrap" id="treewrap">${drawTree(T.root, T.hl, !isTrav && !T.done)}</div>
+    ${taskHTML}
+    <div id="tfb">${T.msg}</div>
+  `;
+  document.querySelectorAll('#taskseg button').forEach(b => b.onclick = () => { T.task = b.dataset.t; setupTask(); renderBST(); });
+  $('#tnext').onclick = newBST;
+  if (isTrav) {
+    const row = $('#travrow');
+    enableDrag(row, () => { $('#tfb').innerHTML = ''; });
+    $('#tcheck').onclick = () => {
+      const cards = [...row.querySelectorAll('.dcard')]; let ok = 0;
+      cards.forEach((c, i) => { const g = +c.dataset.v === T.answer[i]; c.classList.toggle('ok', g); c.classList.toggle('bad', !g); if (g) ok++; });
+      $('#tfb').innerHTML = ok === T.answer.length
+        ? `<div class="fb ok">✅ Rätt! ${TASKS[T.task]}: <span class="mono">${T.answer.join(', ')}</span>.${T.task === 'inorder' ? ' Lägg märke till att inorder på ett BST ger <strong>sorterad ordning</strong>!' : ''}</div>`
+        : `<div class="fb bad">❌ ${ok} av ${T.answer.length} står rätt. Regel: ${rules[T.task]}, rekursivt i varje delträd.</div>`;
+    };
+    $('#treveal').onclick = () => {
+      row.innerHTML = T.answer.map(v => `<div class="card dcard ok" data-v="${v}">${v}</div>`).join('');
+      $('#tfb').innerHTML = `<div class="fb info">👁 ${TASKS[T.task]} (${rules[T.task]}): <span class="mono">${T.answer.join(', ')}</span></div>`;
+    };
+    return;
+  }
+  const svg = $('#treewrap svg');
+  svg.addEventListener('click', e => {
+    const g = e.target.closest('.node'); if (!g || T.done) return;
+    clickBSTNode(+g.dataset.v);
+  });
+  $('#treveal').onclick = () => {
+    if (T.done) return;
+    clickBSTNode(T.task === 'insert' ? T.ip.parent.data : T.repl, true);
+  };
+}
+function clickBSTNode(v, revealed) {
+  if (T.task === 'insert') {
+    if (v !== T.ip.parent.data) {
+      T.hl = { [v]: 'badn' };
+      T.msg = `<div class="fb bad">❌ Inte riktigt. Börja i roten och jämför: gå vänster om talet är mindre, höger om det är större, tills du hittar en tom plats.</div>`;
+      renderBST(); return;
+    }
+    T.root = bstInsert(T.root, T.newKey); T.keys = T.keys.concat([T.newKey]);
+    T.done = true; T.hl = { [T.newKey]: 'hl', [v]: 'target' };
+    T.msg = `<div class="fb ${revealed ? 'info' : 'ok'}">${revealed ? '👁' : '✅'} Sökvägen: ${T.ip.path.join(' → ')}. ${T.newKey} blir <strong>${T.ip.side} barn</strong> till ${v}. Det kostar O(h): ett steg per nivå.</div>`;
+    renderBST(); return;
+  }
+  if (v !== T.repl) {
+    T.hl = { [T.rem]: 'target', [v]: 'badn' };
+    T.msg = `<div class="fb bad">❌ Nej. Hannas metod: byt med den <strong>största noden i vänster delträd</strong>. Gå vänster en gång från ${T.rem}, sedan höger så långt det går.</div>`;
+    renderBST(); return;
+  }
+  T.root = bstRemove(T.root, T.rem);
+  T.keys = T.keys.filter(k => k !== T.rem);
+  T.done = true; T.hl = { [T.repl]: 'hl' };
+  T.msg = `<div class="fb ${revealed ? 'info' : 'ok'}">${revealed ? '👁' : '✅'} ${T.rem} har två barn → byt plats med största noden i vänster delträd, <strong>${T.repl}</strong>. Den noden kan inte ha något högerbarn, så när ${T.rem} tas bort från den nya platsen blir det fall 1 (löv) eller fall 2 (ett barn). BST-egenskapen gäller fortfarande: allt till vänster om ${T.repl} är mindre, allt till höger är större.</div>`;
+  renderBST();
+}
+
+/* =====================================================================
+   MUNTA-QUIZ
+   ===================================================================== */
+const QUIZ_DATA = {
+  overview: [
+    { q: 'Vad beskriver Big-O-notation?', opts: ['Hur antalet operationer växer när datamängden n växer', 'Exakt hur många millisekunder koden tar att köra', 'Hur mycket hårddiskutrymme Python-filen tar', 'Hur många rader kod en funktion innehåller'], explain: 'Big-O beskriver tillväxttakten när n blir stort. Man kastar bort konstanter och behåller bara den term som växer snabbast.' },
+    { q: 'Vad blir uttrycket 5n² + 20n + 100 i Big-O-notation?', opts: ['O(n²)', 'O(n)', 'O(5n²)', 'O(n³)'], explain: 'Vi stryker konstanter (5, 100) och mindre termer (20n) eftersom n² dominerar när n växer.' },
+    { q: 'Ungefär hur många steg tar en O(log₂ n)-algoritm på 1 000 000 element?', opts: ['Cirka 20 steg', 'Cirka 1 000 steg', 'Cirka 500 000 steg', 'Exakt 1 steg'], explain: 'Eftersom 2²⁰ ≈ 1 048 576 räcker cirka 20 halveringar för en miljon element.' },
+    { q: 'Vad är en invariant i en sorteringsalgoritm?', opts: ['Ett villkor som alltid är sant efter varje iteration i loopen', 'En variabel som aldrig får ändra värde under hela programmet', 'Ett specialfall där algoritmen tar O(1) tid', 'Listan innan sorteringen har börjat'], explain: 'Invarianten berättar vad som garanterat är sant efter varje varv (t.ex. att de i första/sista elementen står på sina slutgiltiga platser).' },
+    { q: 'Vilken sorteringsalgoritm har O(n log n) i ALLA fall (bäst, medel och värst) men kräver O(n) extra minne?', opts: ['Mergesort', 'Quicksort', 'Insertion Sort', 'Selection Sort'], explain: 'Mergesort delar alltid på mitten oavsett data (alltid O(n log n)), men merge() skapar kopior L1 och L2 som kräver O(n) extra minne.' }
+  ],
+  binary: [
+    { q: 'Vilka två förutsättningar måste gälla för binärsökning i O(log n)?', opts: ['Datan måste vara sorterad och ha indexåtkomst i O(1)', 'Datan måste ligga i en länkad lista och vara unik', 'Datan måste bestå av positiva heltal och ha jämn längd', 'Datan måste först köras genom en hashfunktion'], explain: 'Sorteringen gör att vi kan kasta bort halva listan, och O(1)-indexering krävs för att hoppa direkt till L[mid].' },
+    { q: 'Varför kan man inte köra binärsökning effektivt på en länkad lista?', opts: ['För att det tar O(n) tid att stega sig fram till mitten', 'För att en länkad lista inte kan hålla tal', 'För att man inte kan använda rekursion på länkade listor', 'För att en länkad lista alltid måste vara osorterad'], explain: 'Utan direkt indexering måste vi stega nod för nod från _head till mitten (O(n)), vilket förstör hela O(log n)-vinsten.' },
+    { q: 'Vad blir körtiden om man använder Python-slicing (L[:median]) i varje rekursivt anrop istället för left/right-index?', opts: ['O(n)', 'O(log n)', 'O(n log n)', 'O(n²)'], explain: 'Slicing kopierar n/2 + n/4 + n/8 + ... ≈ n element totalt, vilket ger linjär tid O(n). Med index blir det O(log n).' },
+    { q: 'När inträffar det sämsta fallet O(log n) i binärsökning?', opts: ['När det sökta elementet inte finns i listan', 'När det sökta elementet ligger precis i mitten', 'När listan bara har ett enda element', 'När listan är helt omvänt sorterad'], explain: 'Om elementet saknas måste algoritmen fortsätta halvera ända tills den kvarvarande delen blir tom.' },
+    { q: 'I Hannas kod median = len(L) // 2 — vilket tal kontrolleras när det är 2 element kvar, t.ex. [18, 32]?', opts: ['32 (det högre/andra indexet, 2 // 2 = 1)', '18 (det lägre/första indexet)', 'Medelvärdet av 18 och 32', 'Algoritmen stannar direkt utan att jämföra'], explain: 'len([18, 32]) är 2, och 2 // 2 = 1, så den tittar alltid på index 1 (det högre av de två).' }
+  ],
+  bubble: [
+    { q: 'Vad krävs för att Bubble Sort ska uppnå sitt bästa fall O(n)?', opts: ['En redan sorterad lista OCH en stoppflagga (swapped = False)', 'En omvänt sorterad lista utan stoppflagga', 'Att listan har exakt 2 element', 'Att alla element är negativa'], explain: 'Utan swapped-flaggan kör Bubble Sort alltid båda looparna i O(n²). Med flaggan räcker ett pass utan byten.' },
+    { q: 'Vad menas med en "kanin" (rabbit) i Bubble Sort?', opts: ['Ett stort tal nära början som snabbt bubblar hela vägen till slutet på ett pass', 'Ett litet tal längst bak som sinkar sorteringen', 'En extra pekare som hoppar över två element i taget', 'Ett tal som råkar stå på rätt plats från början'], explain: 'Kaniner flyttas aktivt i varje grannjämförelse åt höger, så [6, 2, 3, 4, 5] sorteras på bara ett pass (O(n)).' },
+    { q: 'Vad händer med körtiden vid en "sköldpadda" (t.ex. [2, 3, 4, 5, 1]) i Bubble Sort?', opts: ['Ettan kan bara flytta 1 steg åt vänster per pass → tvingar fram alla pass → O(n²)', 'Ettan flyttar ända till början på första passet → O(n)', 'Algoritmen hoppar över ettan och lämnar den sist', 'Den kraschar med IndexError'], explain: 'En sköldpadda (litet tal långt bak) kan bara flytta ett enda steg per helt pass, vilket ger maximala antalet pass.' },
+    { q: 'Vad säger invarianten för Bubble Sort efter pass i?', opts: ['De sista i elementen står på sina korrekta, slutgiltiga platser', 'De första i elementen är sorterade inbördes men inte slutgiltiga', 'Hela listan är sorterad utom sista elementet', 'Endast pivoten står på sin slutgiltiga plats'], explain: 'Varje pass bubblar upp det största kvarvarande elementet hela vägen till slutet, så inre loopen stannar vid n - i - 1.' },
+    { q: 'Hur många jämförelser gör Bubble Sort i värsta fall på en lista med n element?', opts: ['Ungefär n(n - 1) / 2, alltså O(n²)', 'Exakt n - 1, alltså O(n)', 'Ungefär n log₂ n', 'Exakt 2ⁿ'], explain: 'Pass 1 gör n-1 jämförelser, pass 2 gör n-2 osv. Summan 1 + 2 + ... + (n-1) = n(n-1)/2 = O(n²).' }
+  ],
+  selection: [
+    { q: 'Vilken körtid har Selection Sort i bästa fall (redan sorterad lista)?', opts: ['O(n²) — det finns inga bästa fall!', 'O(n)', 'O(n log n)', 'O(1)'], explain: 'För att säkert veta vilket tal som är störst/minst måste Selection Sort alltid söka igenom hela den osorterade delen varje varv.' },
+    { q: 'Hur många byten (swaps) gör Selection Sort högst på en lista med n element?', opts: ['Högst n - 1 byten (ett per yttre varv)', 'Ungefär n² / 2 byten', 'Exakt n log n byten', '0 byten'], explain: 'Även om jämförelserna är O(n²) gör Selection Sort bara ett enda byte i slutet av varje varv — mycket färre byten än Bubble Sort!' },
+    { q: 'Vad skiljer Selection Sort från Bubble Sort efter några iterationer?', opts: ['I Selection Sort står resten av den osorterade delen nästan orörd (inga grannbyten)', 'I Selection Sort har alla element i den osorterade delen flyttats ett steg', 'Selection Sort har sorterat mitten först', 'Det går aldrig att se skillnad på dem'], explain: 'Bubble Sort flyttar många grannar längs vägen, medan Selection Sort bara gör ett direktbyte per varv och lämnar resten orört.' },
+    { q: 'Är Selection Sort stabil (behåller lika stora tal sin inbördes ordning)?', opts: ['Nej, det långa bytet kan hoppa förbi ett lika stort tal', 'Ja, den är alltid stabil', 'Bara på listor med jämn längd', 'Bara om listan är sorterad'], explain: 'Eftersom Selection Sort byter element långt ifrån varandra kan två lika stora element byta inbördes ordning.' },
+    { q: 'I Hannas föreläsningskod (F26) vs vänster-till-höger: vad är alltid samma oavsett håll?', opts: ['Ett extremvärde (störst eller minst) väljs ut i den osorterade delen och byts direkt på plats → alltid O(n²)', 'Stoppflaggan swapped avbryter om inget byts', 'Den delar listan i två halvor rekursivt', 'Den använder en pivot för partitionering'], explain: 'Oavsett om man väljer störst till höger eller minst till vänster är principen, antalet byten (n-1) och körtiden O(n²) identiska.' }
+  ],
+  insertion: [
+    { q: 'När får Insertion Sort sitt bästa fall O(n)?', opts: ['På en redan sorterad lista, nästan sorterad lista, eller bara ett element på fel plats', 'På en helt omvänt sorterad lista', 'Aldrig — den är alltid O(n²)', 'Bara när alla tal är lika'], explain: 'På redan eller nästan sorterad data avbryts while-loopen efter en eller några få jämförelser per varv, så totalen blir linjär O(n).' },
+    { q: 'När inträffar det SÄMSTA fallet O(n²) för Insertion Sort?', opts: ['När hela listan är omvänt sorterad (t.ex. [5, 4, 3, 2, 1])', 'När bara ett enda litet tal ligger sist i en sorterad lista', 'När det största talet ligger först i en sorterad lista', 'När listan redan är sorterad'], explain: 'Ett enda litet tal sist tar bara O(n) för Insertion Sort (det flyttas in på ett varv!). Omvänt sorterad lista tvingar ALLA tal att vandra hela vägen → O(n²).' },
+    { q: 'Om listan är [2, 3, 4, 5, 1] — varför är Insertion Sort O(n) medan Bubble Sort är O(n²)?', opts: ['Insertion Sort tar 1:an direkt på ett varv (4 byten), medan Bubble Sort flyttar 1:an bara 1 steg per helt pass', 'Bubble Sort kan inte sortera talet 1', 'Insertion Sort använder binärsökning i en länkad lista', 'Båda tar O(n²) på [2, 3, 4, 5, 1]'], explain: 'I Insertion Sort går while-loopen hela vägen med ettan i det varvet (~n steg). I Bubble Sort är ettan en sköldpadda!' },
+    { q: 'Vad säger invarianten i Insertion Sort?', opts: ['De bearbetade elementen är sorterade inbördes, men inte nödvändigtvis på sina slutgiltiga platser', 'De bearbetade elementen står alltid på sina helt slutgiltiga platser', 'Endast det minsta och största elementet står rätt', 'Inga element är sorterade förrän sista passet'], explain: 'Ett ännu mindre tal kan ligga kvar i den osorterade delen, så de sorterade talen kan flyttas senare när det talet sätts in.' },
+    { q: 'Hur känner du igen Insertion Sort mitt i en körning?', opts: ['En del av listan är internt sorterad, men ett mindre tal finns fortfarande kvar i den osorterade delen', 'De största elementen i slutet är redan slutgiltigt på plats och resten orört', 'Två lika stora halvor har slagits ihop', 'Pivoten sitter i mitten'], explain: 'Just att den sorterade delen ännu inte är slutgiltig (ett mindre tal väntar i den osorterade delen) avslöjar Insertion Sort!' }
+  ],
+  merge: [
+    { q: 'Vilken körtid har Mergesort i bästa, medel- och värsta fall?', opts: ['Alltid O(n log n) — inga bästa eller sämsta fall!', 'O(n) i bästa fall, O(n²) i sämsta', 'O(n log n) i medel, O(n²) i värsta fall', 'O(n²) alltid'], explain: 'Mergesort klyver alltid på mitten oavsett hur datan ser ut, så trädet har alltid log₂ n nivåer med O(n) arbete per nivå.' },
+    { q: 'Hur arbetar funktionen merge(L1, L2, L) och vad kostar den?', opts: ['Jämför de två främsta talen i L1 och L2 med pekare i/j och tar det minsta → O(n)', 'Kör Bubble Sort på L1 + L2 → O(n²)', 'Kör binärsökning för varje tal → O(n log n)', 'Den behövs inte i Mergesort'], explain: 'Eftersom L1 och L2 redan är sorterade tittar man bara på främsta kvarvarande i varje lista. Varje element flyttas en gång → O(n).' },
+    { q: 'Vad är den största nackdelen med standard-Mergesort jämfört med Quicksort?', opts: ['Den kräver O(n) extra minne för kopiorna L1 och L2 (inte in-place)', 'Den är mycket långsammare i värsta fall', 'Den kan inte sortera negativa tal', 'Den är instabil'], explain: 'Slicing L1 = L[:mid] och L2 = L[mid:] skapar kopior i O(n) extra minne, vilket Quicksort undviker.' },
+    { q: 'Vad är basfallet i rekursiva Mergesort?', opts: ['En lista med längd 1 (eller ≤ 1) är redan sorterad → gör ingenting', 'En lista med 2 element sorteras med Selection Sort', 'En lista som inte har några dubletter', 'När summan av listan är 0'], explain: 'En lista med ett enda element kan inte vara i fel ordning, så rekursionen stannar där och börjar slå ihop uppåt.' },
+    { q: 'Varför blir totalen i Mergesort O(n log n)?', opts: ['Varje halvering ger log₂ n nivåer, och sammanslagningen på varje nivå kostar totalt O(n)', 'Det finns n nivåer med log n arbete på varje', 'Den gör n² jämförelser delat med 2', 'Den behöver bara köra merge en enda gång'], explain: 'På nivå k finns 2ᵏ delproblem av storlek n/2ᵏ, så varje nivå gör 2ᵏ · (n/2ᵏ) = n arbete. Gånger log₂ n nivåer = O(n log n).' }
+  ],
+  quick: [
+    { q: 'Hur skiljer sig Quicksorts grundidé från Mergesort?', opts: ['Quicksort gör det tunga jobbet vid delningen (partition), men att slå ihop efteråt är gratis (in-place)', 'Quicksort delar bara på mitten och slår ihop i O(n) efteråt', 'Quicksort skapar två nya listkopior på varje nivå', 'Quicksort sorterar alltid baklänges'], explain: 'Mergesort: lätt att dela, svårt att slå ihop. Quicksort: svårt att dela (partitionera), inget arbete att slå ihop!' },
+    { q: 'I Hannas partition(L, left, right) — hur rör sig pekarna i och j?', opts: ['i går åt höger tills L[i] ≥ pivot, j går åt vänster tills L[j] < pivot, sedan byter de plats', 'Båda går från vänster mot höger bredvid varandra', 'i letar efter minsta talet och j efter största', 'De byter plats i varje steg oavsett värde'], explain: 'i fångar för stora tal på vänstersidan och j fångar för små tal på högersidan, så bytet sätter båda på rätt sida.' },
+    { q: 'Vad händer i sista steget av partition när i och j möts?', opts: ['Pivoten byts in på position i (om L[pivot] <= L[i]) och står sedan på sin slutgiltiga plats', 'Pivoten tas bort ur listan', 'Hela listan vänds upp och ner', 'Pivoten flyttas alltid till index 0'], explain: 'Efter mötet är allt före i < pivot och allt från i och framåt ≥ pivot, så när pivoten hamnar på i är den helt klar!' },
+    { q: 'När får Quicksort sitt sämsta fall O(n²)?', opts: ['När pivoten alltid är det minsta eller största elementet, t.ex. sorterad lista med sista elementet som pivot', 'När pivoten alltid delar listan mitt itu', 'När listan innehåller dubbelt så många jämna som udda tal', 'Aldrig — Quicksort är alltid O(n log n)'], explain: 'Väljs extremvärdet blir ena delen 0 element och den andra n-1 → n nivåer med O(n) arbete → O(n²).' },
+    { q: 'Hur undviker man O(n²) i Quicksort på redan sorterad data?', opts: ['Välj pivot smart: t.ex. ett slumpmässigt element, mitten eller median-of-three', 'Byt till att alltid välja första elementet istället för sista', 'Kör Insertion Sort efter varje partitionering', 'Ta bort pivoten innan partitionering'], explain: 'Slumpmässig pivot eller median-of-three gör det extremt osannolikt att man råkar välja det minsta/största varje gång.' }
+  ],
+  hash: [
+    { q: 'Vilka två egenskaper måste nycklarna (keys) i en hashtabell ha?', opts: ['De måste vara hashbara och oföränderliga (immutable)', 'De måste vara sorterade och positiva heltal', 'De måste vara listor eller dictionaries', 'De måste alla ge unika index utan kollisioner'], explain: 'Om nyckeln är föränderlig (t.ex. en list) och ändras efter insättning ändras dess hash, och get() letar i fel hink.' },
+    { q: 'Hur beräknas vilken hink (bucket) en nyckel hamnar i?', opts: ['index = hash(key) % len(buckets)', 'index = key // 2', 'index = len(buckets) // key', 'Man söker linjärt efter en ledig plats bakifrån'], explain: 'Hashfunktionen ger ett heltal och modulo (%) ser till att indexet hamnar inom tabellens storlek 0 .. len-1.' },
+    { q: 'När inträffar det sämsta fallet O(n) i en hashtabell?', opts: ['När alla nycklar hashar till samma hink (maximala kollisioner)', 'När alla nycklar hamnar i olika hinkar', 'När tabellen bara har ett element', 'När man använder strängar som nycklar'], explain: 'Hamnar alla n element i samma hink måste man göra en linjär sökning i den hinken → O(n).' },
+    { q: 'Vad gör rehashing (_double) när hashtabellen blir för full?', opts: ['Skapar en ny tabell med dubbelt så många hinkar och sätter in alla nycklar på nytt', 'Tar bort de äldsta elementen ur varje hink', 'Sorterar hinkarna med Quicksort', 'Slår ihop alla hinkar till en enda lista'], explain: 'Eftersom len(buckets) fördubblas ändras modulo-värdet (% size), så alla element måste hash-placeras om i den nya tabellen.' },
+    { q: 'Vad är den amorterade tidskomplexiteten för put() trots att rehashing tar O(n)?', opts: ['O(1) i genomsnitt (amorterad konstant tid)', 'O(n²)', 'O(log n)', 'O(n) varje gång'], explain: 'Dubbleringen sker så sällan (vid 2, 4, 8, 16...) att den utslagna kostnaden per insättning ändå blir O(1).' }
+  ],
+  bst: [
+    { q: 'Vilken traversering av ett binärt sökträd (BST) ger elementen i sorterad ordning?', opts: ['Inorder (vänster → nod → höger)', 'Preorder (nod → vänster → höger)', 'Postorder (vänster → höger → nod)', 'Level-order'], explain: 'Eftersom allt till vänster är mindre och allt till höger är större skriver Inorder alltid ut ett BST i stigande sorterad ordning!' },
+    { q: 'Vad är körtiden för sökning i ett BST i medelfall vs sämsta fall?', opts: ['O(log n) i ett balanserat träd, men O(n) i ett skevt (degenererat) träd', 'Alltid O(log n) oavsett hur trädet ser ut', 'O(1) i medel och O(log n) i värsta fall', 'Alltid O(n²)'], explain: 'Körtiden är O(h) där h är trädets höjd. Balanserat → h ≈ log₂ n. Skevt som en länkad lista → h = n.' },
+    { q: 'När uppstår det sämsta fallet O(n) när man bygger ett BST?', opts: ['När man sätter in elementen i redan sorterad (eller omvänt sorterad) ordning', 'När man sätter in medianen först', 'När man sätter in element i slumpmässig ordning', 'När trädet har exakt två barn per nod'], explain: 'Sätter man in 1, 2, 3, 4, 5 i ordning läggs varje ny nod till höger, så trädet blir en enda lång kedja av längd n.' },
+    { q: 'När man tar bort en nod med TVÅ barn i ett BST enligt Hannas metod (F37) — vilken nod byter man plats med?', opts: ['Den största noden i vänster delträd (vänster en gång, sedan höger så långt det går)', 'Roten i hela trädet', 'Det minsta lövet i hela trädet', 'Föräldern till noden'], explain: 'Största noden i vänster delträd har inget högerbarn, så efter bytet blir borttagningen det lätta fallet (0 eller 1 barn) och BST-regeln bevaras!' },
+    { q: 'Vilka exempel gav Hanna i F35 på Preorder och Postorder?', opts: ['Preorder: brittiska tronföljden; Postorder: uppgifter med förutsättningar (prerequisites)', 'Preorder: sortering; Postorder: binärsökning', 'Preorder: hashtabeller; Postorder: Quicksort', 'Preorder: kortlek; Postorder: kaniner och sköldpaddor'], explain: 'Preorder besöker föräldern före barnen (tronföljden). Postorder besöker barnen före föräldern (beroenden måste klaras först).' }
+  ]
+};
+
+let Q = null;
+function buildQuizList(mode) {
+  let pool = [];
+  if (mode === 'mixed') {
+    for (const [k, arr] of Object.entries(QUIZ_DATA)) {
+      for (const item of arr) pool.push({ ...item, cat: META[k].name });
+    }
+    pool = shuffle(pool).slice(0, 12);
+  } else {
+    pool = shuffle(QUIZ_DATA[cur].map(item => ({ ...item, cat: META[cur].name })));
+  }
+  return pool.map(item => {
+    const order = shuffle([0, 1, 2, 3]);
+    return { ...item, shuffledOpts: order.map(i => item.opts[i]), ansIdx: order.indexOf(0) };
+  });
+}
+function startQuiz(mode) {
+  const m = mode || (Q && Q.section === cur ? Q.mode : 'section');
+  Q = { section: cur, mode: m, items: buildQuizList(m), idx: 0, score: 0, picked: null, missed: [] };
+  renderQuiz();
+}
+function renderQuiz() {
+  const box = $('#quizbox');
+  const items = Q.items, idx = Q.idx;
+  const mixedToggle = cur === 'overview'
+    ? `<div class="seg" id="qmodeseg" style="margin-bottom:12px">
+         <button data-qm="section" class="${Q.mode === 'section' ? 'on' : ''}">Big-O &amp; översikt (5 frågor)</button>
+         <button data-qm="mixed" class="${Q.mode === 'mixed' ? 'on' : ''}">🔥 Blandat slutprov (12 frågor, alla algoritmer)</button>
+       </div>`
+    : '';
+
+  if (idx >= items.length) {
+    const pct = Math.round((Q.score / items.length) * 100);
+    box.innerHTML = `
+      ${mixedToggle}
+      <h3>Resultat: ${Q.score} / ${items.length} (${pct}%)</h3>
+      <div class="progress"><div style="width:100%"></div></div>
+      <div class="fb ${pct >= 80 ? 'ok' : 'info'}">
+        ${pct === 100 ? '🎉 <strong>Full pott!</strong> Du kan förklara detta rakt av till Hanna imorgon!' :
+          pct >= 80 ? '💪 <strong>Riktigt bra!</strong> Nästan allt sitter — kolla bara igenom det du missade.' :
+          '📖 <strong>Bra träning!</strong> Kör rundan en gång till (eller bara de missade) så sitter det.'}
+      </div>
+      <div class="btns">
+        <button class="btn" id="qagain">🔁 Kör igen (slumpad ordning)</button>
+        ${Q.missed.length ? `<button class="btn green" id="qmissed">🎯 Öva bara missade (${Q.missed.length} st)</button>` : ''}
+      </div>
+    `;
+    if (cur === 'overview') document.querySelectorAll('#qmodeseg button').forEach(b => b.onclick = () => startQuiz(b.dataset.qm));
+    $('#qagain').onclick = () => startQuiz(Q.mode);
+    if (Q.missed.length) $('#qmissed').onclick = () => {
+      const retry = shuffle(Q.missed).map(item => {
+        const order = shuffle([0, 1, 2, 3]);
+        return { ...item, shuffledOpts: order.map(i => item.opts[i]), ansIdx: order.indexOf(0) };
+      });
+      Q = { section: cur, mode: Q.mode, items: retry, idx: 0, score: 0, picked: null, missed: [] };
+      renderQuiz();
+    };
+    return;
+  }
+
+  const item = items[idx];
+  const answered = Q.picked !== null;
+  const isCorrect = Q.picked === item.ansIdx;
+  box.innerHTML = `
+    ${mixedToggle}
+    <div class="qmeta">
+      <span>Fråga <strong>${idx + 1}</strong> av ${items.length} · Poäng: <strong>${Q.score}</strong></span>
+      <span class="qbadge">${item.cat}</span>
+    </div>
+    <div class="progress"><div style="width:${((idx + (answered ? 1 : 0)) / items.length) * 100}%"></div></div>
+    <div class="qtext">${item.q}</div>
+    <div class="qopts">
+      ${item.shuffledOpts.map((opt, i) => {
+        let cls = 'qopt';
+        if (answered) {
+          if (i === item.ansIdx) cls += ' correct';
+          else if (i === Q.picked) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-oi="${i}" ${answered ? 'disabled' : ''}>${opt}</button>`;
+      }).join('')}
+    </div>
+    ${answered ? `
+      <div class="fb ${isCorrect ? 'ok' : 'bad'}">
+        ${isCorrect ? '✅ <strong>Rätt!</strong>' : '❌ <strong>Fel.</strong>'} ${item.explain}
+      </div>
+      <div class="btns"><button class="btn" id="qnext">${idx + 1 < items.length ? 'Nästa fråga →' : 'Se resultat →'}</button></div>
+    ` : ''}
+  `;
+  if (cur === 'overview') document.querySelectorAll('#qmodeseg button').forEach(b => b.onclick = () => startQuiz(b.dataset.qm));
+  if (!answered) {
+    document.querySelectorAll('.qopt').forEach(btn => btn.onclick = () => {
+      const oi = +btn.dataset.oi;
+      Q.picked = oi;
+      if (oi === item.ansIdx) Q.score++;
+      else Q.missed.push(item);
+      renderQuiz();
+    });
+  } else {
+    $('#qnext').onclick = () => { Q.idx++; Q.picked = null; renderQuiz(); };
+  }
+}
+
+/* ---------- start ---------- */
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.k));
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+show('overview');
+</script>
+</body>
+</html>
